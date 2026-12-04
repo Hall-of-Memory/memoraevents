@@ -1,24 +1,10 @@
+import { demoOffers, demoSite } from './demo';
+
+// Compatibility only; public content and active offer scope come from the canonical projection.
 export const brand = {
-  name: 'MEMORA EVENT',
-  eyebrow: 'Momente. Stilvoll inszeniert.',
-  description:
-    'Hochwertige Event-Erlebnisse rund um Fotobox, Fotospiegel und Magazinbox – mit Raum für alles, was als Nächstes kommt.',
+  name: demoSite.name,
+  eyebrow: demoSite.eyebrow,
+  description: demoSite.description,
 };
 
-export const offers = [
-  {
-    title: 'Fotobox',
-    kicker: 'Klassiker, neu gedacht',
-    text: 'Unkomplizierte Erinnerungen für Hochzeit, Geburtstag, Firmenfeier und besondere Abende.',
-  },
-  {
-    title: 'Fotospiegel',
-    kicker: 'Eleganter Blickfang',
-    text: 'Ein interaktives Erlebnis mit hochwertiger Wirkung und besonderem Auftritt im Raum.',
-  },
-  {
-    title: 'Magazinbox',
-    kicker: 'Editorial Moment',
-    text: 'Ein inszenierter Foto-Moment mit Magazincharakter – gemacht für Gäste, die auffallen dürfen.',
-  },
-];
+export const offers = demoOffers.map(({ title, kicker, description }) => ({ title, kicker, text: description }));

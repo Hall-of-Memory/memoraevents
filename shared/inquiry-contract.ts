@@ -20,11 +20,11 @@ export const inquiryLimits = {
   turnstileToken: 4096,
 } as const;
 
-// This is the production inquiry allow-list. Demo data remains isolated in src/data/demo.ts.
+// Single active offer/package allow-list for the public site and the inquiry worker.
+// Archived offers may remain in the content collection, but are never selectable.
 export const productionInquiryCatalog = [
   { offerId: 'fotobox', packageIds: ['fotobox-digital', 'fotobox-starter', 'fotobox-classic', 'fotobox-premium', 'fotobox-party', 'fotobox-flatrate'] },
   { offerId: 'fotospiegel', packageIds: ['fotospiegel-digital', 'fotospiegel-starter', 'fotospiegel-classic', 'fotospiegel-premium', 'fotospiegel-party', 'fotospiegel-flatrate'] },
-  { offerId: 'magazinbox', packageIds: [] },
 ] as const;
 
 export function isCalendarDate(value: string): boolean {

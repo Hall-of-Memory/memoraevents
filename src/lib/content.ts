@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { isKnownProductionOffer } from '../../shared/inquiry-contract';
 
 export async function loadSiteContent() {
   const [siteEntry] = await getCollection('site');
@@ -20,8 +21,8 @@ export async function loadSiteContent() {
 
   return {
     site: siteEntry.data,
-    offers: offers.sort(byOrder).map((entry) => entry.data),
-    packages: packages.sort(byOrder).map((entry) => entry.data),
+    offers: offers.filter((entry) => isKnownProductionOffer(entry.data.id)).sort(byOrder).map((entry) => entry.data),
+    packages: packages.filter((entry) => isKnownProductionOffer(entry.data.offerId)).sort(byOrder).map((entry) => entry.data),
     benefits: benefits.sort(byOrder).map((entry) => entry.data),
     steps: steps.sort(byOrder).map((entry) => entry.data),
     faqs: faqs.sort(byOrder).map((entry) => entry.data),

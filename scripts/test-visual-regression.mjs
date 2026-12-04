@@ -419,7 +419,7 @@ const main = async () => {
           }
         }
         // T075: click one real homepage product card per viewport (not just href inspection).
-        const chosenOffer = viewport.name === 'desktop' ? 'fotobox' : viewport.name === 'tablet' ? 'fotospiegel' : 'magazinbox';
+        const chosenOffer = viewport.name === 'tablet' ? 'fotospiegel' : 'fotobox';
         const clicked = await evaluate(cdp, demo.sessionId, '(() => { const a = document.querySelector("#angebot-' + chosenOffer + ' .hom-product-actions a"); if (!a) return false; a.click(); return true; })()');
         visualCheck(clicked, 'VIS-INVARIANT-HOMEPAGE-CTA', viewport.name + ': selected product card had no CTA');
         let selected = null;

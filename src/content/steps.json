@@ -3,7 +3,7 @@
     "id": "erlebnis-waehlen",
     "number": "01",
     "title": "Erlebnis wählen",
-    "text": "Fotobox, Fotospiegel, Magazinbox oder später ein weiteres Event-Angebot auswählen.",
+    "text": "Fotobox oder Fotospiegel und ein passendes Paket auswählen.",
     "sortOrder": 10,
     "source": "internal-draft"
   },
@@ -27,7 +27,7 @@
     "id": "erinnerungen-wiedersehen",
     "number": "04",
     "title": "Erinnerungen wiedersehen",
-    "text": "Nach der Veranstaltung führt der persönliche Zugang ausschließlich zur eigenen Galerie.",
+    "text": "Der persönliche Zugang zu Eventfotos ist geplant und wird erst nach Freigabe eingerichtet.",
     "sortOrder": 40,
     "source": "internal-draft"
   }

@@ -8,6 +8,7 @@ import {
   inquirySchema,
   parseInquirySubmission,
   productionInquiryCatalog,
+  isKnownProductionOffer,
 } from '../shared/inquiry-contract.ts';
 import {
   packagesForOffer,
@@ -57,7 +58,11 @@ assert.equal(submission.success && submission.data.packageId, undefined);
 assert.equal(submission.success && submission.data.phone, undefined);
 assert.equal(submission.success && submission.data.message, undefined);
 
-const offers = JSON.parse(readFileSync(join(repo, 'src', 'content', 'offers.json'), 'utf8'));
+const archivedOffers = JSON.parse(readFileSync(join(repo, 'src', 'content', 'offers.json'), 'utf8'));
+const offers = archivedOffers.filter(({ id }) => isKnownProductionOffer(id));
+assert.deepEqual(offers.map(({ id }) => id), ['fotobox', 'fotospiegel']);
+assert.ok(archivedOffers.some(({ id }) => id === 'magazinbox'), 'future product content must remain available internally');
+assert.equal(isKnownProductionOffer('magazinbox'), false, 'inactive product must not be accepted by inquiry worker');
 const packages = JSON.parse(readFileSync(join(repo, 'src', 'content', 'packages.json'), 'utf8'));
 const publicOfferIds = new Set(offers.map(({ id }) => id));
 for (const packageEntry of packages) {
@@ -202,9 +207,9 @@ assert.throws(() => estimatePreviewSelection(offers, packages, [], {
 assert.throws(() => estimatePreviewSelection(offers, packages, [
   { id: 'synthetic', title: 'Synthetisch', offerIds: ['fotospiegel'], pricing: 'fixed', priceCents: 1000 },
 ], { offerId: 'fotobox', packageId: 'fotobox-digital', extraIds: ['synthetic'] }), /Invalid extra/);
-assert.equal(estimatePreviewSelection(offers, packages, [], {
+assert.throws(() => estimatePreviewSelection(offers, packages, [], {
   offerId: 'magazinbox', packageId: '', extraIds: [],
-}).subtotalCents, null, 'unpriced Magazinbox must stay open');
+}), /Unknown selected offer/);
 
 const demoExperienceSource = readFileSync(join(repo, 'src', 'components', 'DemoExperience.astro'), 'utf8');
 const showcaseSource = readFileSync(
@@ -252,4 +257,4 @@ assert.doesNotMatch(
   /from\s+['"][^'"]*(?:src\/data\/demo|content\/(?:offers|packages)\.json)/,
 );
 
-console.log('inquiry-contract-ok production_catalog=3 projection=synthetic-nonempty local_gallery_only=true encoded_traversal_rejected=true sparse_gallery_adaptive=true mobile_gallery_single_column=true valid_leap_day=2028-02-29 past_dates=allowed');
+console.log('inquiry-contract-ok production_catalog=2 projection=synthetic-nonempty local_gallery_only=true encoded_traversal_rejected=true sparse_gallery_adaptive=true mobile_gallery_single_column=true valid_leap_day=2028-02-29 past_dates=allowed');

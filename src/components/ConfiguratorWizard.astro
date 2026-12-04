@@ -18,7 +18,8 @@ const { mode = 'preview' } = Astro.props;
 const home = mode === 'production' ? assetBase : assetBase + 'demo/';
 const packagesFor = (id: string) => demoPackages.filter((item) => item.offerId === id);
 const steps = ['Produkt', 'Veranstaltung', 'Pakete & Extras', 'Übersicht'];
-const extras = extraEntries as Array<ConfiguratorExtra & { description: string }>;
+const extras = (extraEntries as Array<ConfiguratorExtra & { description: string }>)
+  .filter((extra) => demoOffers.some((offer) => extra.offerIds.includes(offer.id)));
 const inquiryConfig = resolveInquiryPublicConfig({
   apiUrl: mode === 'production' ? import.meta.env.PUBLIC_INQUIRY_API_URL : undefined,
   siteKey: mode === 'production' ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : undefined,
@@ -48,7 +49,7 @@ const isProduction = mode === 'production' && demoSite.launchStatus === 'product
   <main id="main-content" tabindex="-1" class="wizard-shell shell">
     <a class="wizard-back-link" href={assetBase + 'preise/'}>← Zur Preisübersicht</a>
     <header class="wizard-heading">
-      <p class="eyebrow">MEMORA EVENT · Auswahlvorschau</p>
+      <p class="eyebrow">MEMORA EVENT · {isProduction ? 'Anfrage' : 'Auswahlvorschau'}</p>
       <h1>Dein Event.<br /><em>Deine Auswahl.</em></h1>
       <p>{isProduction ? "Wähle dein Erlebnis und sende eine unverbindliche Anfrage. Erst nach dem Absenden werden deine Angaben übertragen." : "Stelle das gewünschte Erlebnis in vier Schritten zusammen. Es wird nichts versendet; am Ende kannst du die Auswahl auf Wunsch lokal kopieren."}</p>
     </header>
@@ -66,7 +67,7 @@ const isProduction = mode === 'production' && demoSite.launchStatus === 'product
         <section class="wizard-step" data-wizard-step="0" aria-labelledby="wizard-offer-title">
           <p class="eyebrow">Schritt 1 von 4</p>
           <h2 id="wizard-offer-title">Was möchtest du mieten?</h2>
-          <p>Bitte wähle zunächst ein Produkt. Kombinationen sind erst nach Bestätigung der Angebotsregeln möglich.</p>
+          <p>Wähle Fotobox oder Fotospiegel. Weitere Wünsche stimmen wir im persönlichen Angebot ab.</p>
           <fieldset class="wizard-choices">
             <legend>Produkt auswählen</legend>
             {demoOffers.map((offer) => <label class="wizard-choice">

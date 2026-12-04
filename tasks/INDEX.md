@@ -82,3 +82,4 @@
 | T073 | active | NixOS-Bootpersistenz / Grabowski-Wiederanlauf (bestehende Projektaufgabe) |
 | T074 | done | Codeaudit: zwei Workerfehler korrigiert, PR #125 gemergt und nach Merge verifiziert |
 | T075 | done | Technische Produkt-/Paket-CTAs, Demo-Vorschau und Launch-SEO integriert; öffentlicher 4-Breiten-Browser-Smoke bestanden, echte Anfrage T069 weiterhin extern gesperrt |
+| T076 | active | V1 auf Fotobox und Fotospiegel begrenzen; inaktive Angebote auch serverseitig ausschließen |
