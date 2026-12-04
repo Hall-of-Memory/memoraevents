@@ -126,6 +126,26 @@ assert.match(releaseGateBlock, /run: npm run build/);
 const ready = evaluateProductionReadiness(readyFixture());
 assert.equal(ready.ready, true, JSON.stringify(ready.blockers));
 
+// Relative URL syntax must match the browser's actual origin resolution.
+for (const inquiryApiUrl of [
+  '//elsewhere.example/api/inquiries',
+  '/\\elsewhere.example/api/inquiries',
+  '/\t/elsewhere.example/api/inquiries',
+  '/api/inquiries#fragment',
+  'https://user:pass@inquiry.memoraevents.de/api/inquiries',
+  'https://inquiry.memoraevents.de/api/inquiries#fragment',
+  'https:inquiry.memoraevents.de/api/inquiries',
+  'http://inquiry.memoraevents.de/api/inquiries',
+  'https://inquiry.example.invalid/api/inquiries',
+]) {
+  const result = evaluateProductionReadiness({ ...readyFixture(), inquiryApiUrl });
+  assert.equal(result.ready, false, 'unsafe endpoint must fail production readiness: ' + JSON.stringify(inquiryApiUrl));
+  assert.ok(result.blockers.some(({ code }) => code === 'inquiry.api'));
+}
+for (const inquiryApiUrl of ['/api/inquiries', '/api/inquiries?source=web', 'https://inquiry.memoraevents.de/api/inquiries']) {
+  assert.equal(evaluateProductionReadiness({ ...readyFixture(), inquiryApiUrl }).ready, true);
+}
+
 const currentStageOne = evaluateProductionReadiness(loadRepositoryReadinessInput({ env: {} }));
 assert.equal(currentStageOne.ready, false, 'current Stage-1 repository must not be production-ready');
 for (const expectedCode of [

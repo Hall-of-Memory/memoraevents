@@ -11,7 +11,13 @@ const repo = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const spike = join(repo, 'spikes', 'inquiry-worker');
 const wrangler = join(repo, 'node_modules', '.bin', 'wrangler');
 const state = join(spike, '.wrangler');
-const baseUrl = 'http://127.0.0.1:8791';
+// Use a different adjacent loopback port pair when the default is occupied.
+const firstPort = Number(process.env.MEMORA_SMOKE_PORT_BASE ?? '8791');
+if (!Number.isInteger(firstPort) || firstPort < 1024 || firstPort > 65534) {
+  throw new Error('MEMORA_SMOKE_PORT_BASE must be an integer between 1024 and 65534');
+}
+const baseUrl = 'http://127.0.0.1:' + firstPort;
+const rejectionUrl = 'http://127.0.0.1:' + (firstPort + 1);
 const publicSiteOrigin = 'http://127.0.0.1:4321';
 const issuer = 'https://local-test.cloudflareaccess.invalid';
 const audience = 'local-admin-audience';
@@ -48,7 +54,7 @@ const child = spawn(
     'dev',
     '--local',
     '--port',
-    '8791',
+    String(firstPort),
     '--config',
     'wrangler.jsonc',
     '--var',
@@ -258,7 +264,7 @@ try {
       'dev',
       '--local',
       '--port',
-      '8792',
+      String(firstPort + 1),
       '--config',
       'wrangler.jsonc',
       '--var',
@@ -286,10 +292,10 @@ try {
       if (rejectionLogs.length > 60000) rejectionLogs = rejectionLogs.slice(-60000);
     });
   }
-  await readyAt('http://127.0.0.1:8792', rejectionChild, () => rejectionLogs);
+  await readyAt(rejectionUrl, rejectionChild, () => rejectionLogs);
   const turnstileView = recordedView();
   const turnstileController = createInquiryController(
-    'http://127.0.0.1:8792/api/inquiries',
+    rejectionUrl + '/api/inquiries',
     turnstileView.view,
   );
   const turnstileRejected = await turnstileController.submit({

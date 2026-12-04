@@ -91,6 +91,40 @@ assert.equal(
   "'self'",
 );
 
+// Form configuration and release gate must agree on URL syntax.
+for (const apiUrl of [
+  '//elsewhere.example/api/inquiries',
+  '/\\elsewhere.example/api/inquiries',
+  '/\t/elsewhere.example/api/inquiries',
+  '/api/inquiries#fragment',
+  'https://user:pass@inquiry.memoraevents.de/api/inquiries',
+  'https://inquiry.memoraevents.de/api/inquiries#fragment',
+  'https:inquiry.memoraevents.de/api/inquiries',
+]) {
+  const config = resolveInquiryPublicConfig({ development: false, apiUrl, siteKey: 'public-key' });
+  assert.equal(config.configured, false, 'unsafe endpoint must disable form: ' + JSON.stringify(apiUrl));
+  assert.equal(config.apiUrl, '');
+  assert.equal(config.apiConnectSource, "'self'");
+}
+for (const [apiUrl, expectedSource] of [
+  ['/api/inquiries?source=web', "'self'"],
+  ['/folder/..//other.example/api/inquiries', "'self'"],
+  ['https://inquiry.memoraevents.de/api/inquiries', 'https://inquiry.memoraevents.de'],
+]) {
+  const config = resolveInquiryPublicConfig({ development: false, apiUrl, siteKey: 'public-key' });
+  assert.equal(config.configured, true);
+  assert.equal(config.apiUrl, apiUrl);
+  assert.equal(config.apiConnectSource, expectedSource);
+  const target = new URL(config.apiUrl, 'https://memoraevents.de/');
+  assert.equal(target.origin, expectedSource === "'self'" ? 'https://memoraevents.de' : expectedSource);
+}
+assert.equal(resolveInquiryPublicConfig({
+  development: true, apiUrl: 'http://localhost:8791/api/inquiries',
+}).configured, true);
+assert.equal(resolveInquiryPublicConfig({
+  development: true, apiUrl: 'http://elsewhere.example/api/inquiries',
+}).configured, false);
+
 const formData = new FormData();
 for (const [name, value] of Object.entries({
   offerId: 'fotobox',

@@ -1,3 +1,5 @@
+import { normalizeInquiryEndpoint } from '../../shared/inquiry-endpoint.mjs';
+
 export const LOCAL_TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
 export const LOCAL_INQUIRY_API_URL = 'http://127.0.0.1:8791/api/inquiries';
 const TURNSTILE_TEST_SITE_KEYS = new Set([
@@ -21,26 +23,6 @@ export interface InquiryPublicConfig {
   apiConnectSource: string;
 }
 
-function normalizeApiUrl(value: string, development: boolean): string {
-  if (value.startsWith('/') && !value.startsWith('//')) return value;
-
-  try {
-    const url = new URL(value);
-    if (url.protocol === 'https:') return url.toString();
-    if (
-      development &&
-      url.protocol === 'http:' &&
-      (url.hostname === '127.0.0.1' || url.hostname === 'localhost')
-    ) {
-      return url.toString();
-    }
-  } catch {
-    // An invalid endpoint keeps the public form fail-closed.
-  }
-
-  return '';
-}
-
 function connectSource(apiUrl: string): string {
   if (apiUrl.startsWith('/')) return "'self'";
   try {
@@ -60,7 +42,7 @@ export function resolveInquiryPublicConfig(input: InquiryConfigInput): InquiryPu
         : ''
       : LOCAL_TURNSTILE_SITE_KEY
     : requestedSiteKey;
-  const apiUrl = rawApiUrl ? normalizeApiUrl(rawApiUrl, input.development) : '';
+  const apiUrl = rawApiUrl ? normalizeInquiryEndpoint(rawApiUrl, input.development) : '';
 
   return {
     apiUrl,
