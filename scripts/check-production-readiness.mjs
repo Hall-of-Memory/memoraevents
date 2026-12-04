@@ -1,3 +1,4 @@
+import { normalizeInquiryEndpoint } from '../shared/inquiry-endpoint.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -59,22 +60,12 @@ function validProductionSiteOrigin(value) {
 }
 
 function validInquiryApi(value) {
-  const candidate = value?.trim();
-  if (!candidate) return false;
-  if (candidate.startsWith('/') && !candidate.startsWith('//')) return true;
-  try {
-    const url = new URL(candidate);
-    return (
-      url.protocol === 'https:' &&
-      !url.username &&
-      !url.password &&
-      url.hostname !== 'localhost' &&
-      url.hostname !== '127.0.0.1' &&
-      !url.hostname.endsWith('.invalid')
-    );
-  } catch {
-    return false;
-  }
+  const endpoint = normalizeInquiryEndpoint(value ?? '');
+  if (!endpoint) return false;
+  if (endpoint.startsWith('/')) return true;
+  const hostname = new URL(endpoint).hostname.replace(/\.$/, '');
+  return hostname !== 'localhost' && hostname !== '127.0.0.1' &&
+    hostname !== '[::1]' && !hostname.endsWith('.invalid');
 }
 
 function validTurnstileSiteKey(value) {
