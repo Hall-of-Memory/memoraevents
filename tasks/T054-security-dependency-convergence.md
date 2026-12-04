@@ -1,6 +1,6 @@
 ---
 id: T054
-status: done
+status: active
 priority: P1
 dependencies: [T012]
 ---
@@ -140,3 +140,10 @@ Auf exakt PR-Head 5741c3e926981c840b14a56c58890685fc05b956 ohne Source- oder Kon
 - **Neues Main-Release und tatsächlicher Fallback:** [Main Verify 42152032838](https://github.com/Hall-of-Memory/memoraevents/actions/runs/42152032838) auf **exakt** `618450408d05b9799c4679f5bc40b5f40a99a489`: `verify: success`, `pages-runtime: success`; Cloudflare Workers Builds und Vercel-Status auf derselben SHA `success`. Das öffentlich ausgelesene GitHub-Pages-Receipt enthält `sourceRevision=618450408d05b9799c4679f5bc40b5f40a99a489`, `verifyRunId=42152032838`. Der frühere Pages-Provider-Timeout des reinen Dokumentationscommits `bbb192b6` ist damit **auf der jetzt aktuellen Releaseversion nicht mehr reproduziert**; eine alleinige Providerursache wird nicht erfunden.
 - **Reale End-to-End-Abnahme:** Öffentlicher Cloudflare-Origin `https://memoraevents.de/demo/` nach dem Merge gelesen: neue Wizard-CTA-Karte sichtbar, kein `<form>`, `noindex,nofollow`, CSP `form-action 'none'`. [Public Stage-1 Browser Smoke 42152340470](https://github.com/Hall-of-Memory/memoraevents/actions/runs/42152340470) auf derselben Main-SHA **PASS**: 1440 / 1024 / 834 / 390 px, Startseiten- und Produkt-CTA-Klicks für alle drei Angebote mit korrekter Vorbelegung, zwölf Pakete, vier Schritte mit Eingabevalidierung und Zurück/Preisänderung, Rechtstextentwürfe unverändert `noindex`; `networkWrites: 0`, `customerSubmission: false`.
 - **Unveränderte Grenze:** T054 bleibt `done` für die technische Dependency-Wartung. Die externe Anfrage-/Medien-/Rechtsfreigabe F1–F12, echte Betreiberzustellung T069/T009/T057 und T070-Legacy-Domain bleiben unabhängig offen. Keine Aktivierung von produktivem Versand, D1, Access, Turnstile, DNS oder E-Mail-Zielen durch diesen Patch.
+
+## Erneute Audit-Konvergenz — 04.12.2026
+
+- Ausgangspunkt: `main@40c4f7b9fc28b5dd016f48af3abacd9961ce1ad2` (T076). Audit: vier verwundbare Dependency-Knoten, Astro (GHSA-r3h5-4585-7x3w) und ws (GHSA-37g9-w4hg-h9qr, transitiv über Wrangler/Miniflare). Alte Dependabot-PRs #143/#145 basieren auf älterem Main und reichen für die aktuelle Audit-Konvergenz nicht aus.
+- Gezielt `astro=7.4.14`, `wrangler=4.171.0`; keine übrigen direkten Produkt-Dependency-Updates. `npm ci` nach erstem Lockfile-Rebuild scheiterte mit EUSAGE: der alte Root-Peer `@types/node=18.19.130` widersprach dem neuen Vite-Peer `^20.19.0 || >=22.12.0`. Behoben durch expliziten, zur bestehenden Node-22-Laufzeit passenden Dev-Pin `@types/node=22.20.7`, regulär generiertes Lockfile (kein `--legacy-peer-deps`, kein `--force`).
+- Node 22.23.4: sauberes `npm ci` (Job `bcc75029c96b`), 349 Pakete installiert, Audit **0 vulnerabilities**. Vollständiges `npm run verify` einschließlich Chromium, Gallery-/Inquiry-/Privacy-Tests, Release-Gates und Worker-/Site-Dry-Runs: **23 PASS, 0 FAIL, 0 BLOCKED** (Job `77aef9dfca0e`).
+- Noch offen: exakte PR-CI, geschützter Merge und Live-Abnahme des neuen Stands. Keine Geschäftsfreigaben, echten Anfragen, Ressourcen oder Zugangsdaten geändert. T076-Live-Evidenz separat in T076 dokumentiert.
