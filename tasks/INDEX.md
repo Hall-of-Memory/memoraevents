@@ -56,7 +56,7 @@
 | T051 | done | Startseite Redesign V1: Successor von PR #37 technisch verifiziert, visuell freigegeben und über PR #42 in `main` integriert |
 | T052 | done | Kanonischen Verify um vollständige unabhängige Fehlerdiagnose und Redesign-Triage erweitert |
 | T053 | done | Visuellen Testvertrag von unbegründeten Pixelwerten auf semantische Invarianten, Failure-Codes und kontrollierte Fehlerklassen gehärtet |
-| T054 | done | Security-Dependency-Konvergenz: minimaler sicherer Lockfile-/Wrangler-Slice nach Gesamt-Audit |
+| T054 | active | Security-Dependency-Konvergenz: minimaler sicherer Lockfile-/Wrangler-Slice nach Gesamt-Audit |
 | T055 | done | Inquiry-Bootstrap fail-closed: SSR-submit bleibt bis zur gebundenen JS-Initialisierung deaktiviert |
 | T056 | done | Content Projection Completion: Packages/Gallery bis UI und offergebundene Paketauswahl vervollständigen |
 | T057 | blocked_external | Business + Legal Ground Truth für V1: gemeinsame Legal-/Privacy-/Inquiry-Eingabe für T008/T049/T011 ohne erfundene Regeln |
@@ -82,4 +82,4 @@
 | T073 | active | NixOS-Bootpersistenz / Grabowski-Wiederanlauf (bestehende Projektaufgabe) |
 | T074 | done | Codeaudit: zwei Workerfehler korrigiert, PR #125 gemergt und nach Merge verifiziert |
 | T075 | done | Technische Produkt-/Paket-CTAs, Demo-Vorschau und Launch-SEO integriert; öffentlicher 4-Breiten-Browser-Smoke bestanden, echte Anfrage T069 weiterhin extern gesperrt |
-| T076 | active | V1 auf Fotobox und Fotospiegel begrenzen; inaktive Angebote auch serverseitig ausschließen |
+| T076 | done | V1 auf Fotobox und Fotospiegel begrenzen; inaktive Angebote auch serverseitig ausschließen |
