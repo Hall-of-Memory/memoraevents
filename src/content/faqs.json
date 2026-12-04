@@ -2,7 +2,7 @@
   {
     "id": "angebote",
     "question": "Welche Event-Angebote gibt es aktuell?",
-    "answer": "Zum Start stehen Fotobox, Fotospiegel und Magazinbox im Mittelpunkt. Weitere Event-Erlebnisse können das Angebot später ergänzen.",
+    "answer": "Du kannst eine Fotobox oder einen Fotospiegel für deine Veranstaltung anfragen.",
     "sortOrder": 10,
     "source": "internal-draft"
   },
@@ -23,7 +23,7 @@
   {
     "id": "paket",
     "question": "Kann ich direkt ein Paket auswählen?",
-    "answer": "Ja. Die Fotobox- und Fotospiegelpakete mit Preisen und Druckumfängen kannst du auf der Preisseite vergleichen und im Konfigurator auswählen. Für die Magazinbox wird ein individuelles Angebot erstellt.",
+    "answer": "Ja. Die Fotobox- und Fotospiegelpakete mit Preisen und Druckumfängen kannst du auf der Preisseite vergleichen und im Konfigurator auswählen.",
     "sortOrder": 40,
     "source": "internal-draft"
   }

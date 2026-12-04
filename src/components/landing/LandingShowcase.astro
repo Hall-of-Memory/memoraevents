@@ -1,6 +1,5 @@
 ---
 import EventIllustration from '../illustrations/EventIllustration.astro';
-import futureServices from '../../content/future-services.json';
 import { packagesForOffer, resolveGalleryAssetSrc } from '../../lib/package-projection';
 
 interface Offer {
@@ -61,8 +60,8 @@ const packageGroups = offers
   <div class="shell">
     <header class="hom-section-heading">
       <p class="eyebrow">Unsere Produkte</p>
-      <h2 id="hom-products-title">Drei Möglichkeiten.<br /><em>Dein besonderer Moment.</em></h2>
-      <p>Fotobox, Fotospiegel oder Magazinbox – drei Erlebnisse für deinen besonderen Anlass.</p>
+      <h2 id="hom-products-title">Zwei Möglichkeiten.<br /><em>Dein besonderer Moment.</em></h2>
+      <p>Fotobox oder Fotospiegel – zwei Erlebnisse für deinen besonderen Anlass.</p>
     </header>
 
     <div class="hom-product-grid">
@@ -117,25 +116,6 @@ const packageGroups = offers
     </div>
   </div>
 </section>
-<section class="memora-future" id="eventdetails" aria-labelledby="future-title">
-  <div class="shell">
-    <header class="hom-section-heading">
-      <p class="eyebrow">Mehr für deinen Anlass</p>
-      <h2 id="future-title">Die Schönheit liegt <em>im Detail.</em></h2>
-      <p>MEMORA EVENT wächst mit deinen Anlässen. Diese Bereiche sind in Planung; konkrete Leistungen und Preise folgen.</p>
-    </header>
-    <div class="memora-future-grid">
-      {futureServices.map((service, index) => <article>
-        <EventIllustration kind={service.id} />
-        <span class="memora-future-number" aria-hidden="true">0{index + 4}</span>
-        <p class="eyebrow">In Planung</p>
-        <h3>{service.title}</h3>
-        {service.id === 'papeterie' && <p class="memora-paper-types">Flyer · Karten · Visitenkarten · Hochzeitskarten · Einladungskarten</p>}
-      </article>)}
-    </div>
-  </div>
-</section>
-
 <section class="hom-packages" id="pakete" aria-labelledby="hom-packages-title">
   <div class="shell hom-packages-grid">
     <div>
@@ -167,7 +147,7 @@ const packageGroups = offers
     <header class="hom-section-heading">
       <p class="eyebrow">Für deinen Anlass</p>
       <h2 id="occasions-title">Was gibt es <em>zu feiern?</em></h2>
-      <p>Entdecke die drei Fotomomente und finde das Erlebnis, das zu deiner Veranstaltung passt.</p>
+      <p>Entdecke unsere Fotomomente und finde das Erlebnis, das zu deiner Veranstaltung passt.</p>
     </header>
     <div class="memora-occasion-grid">
       <a href="#angebote"><span aria-hidden="true">♡</span><h3>Hochzeit</h3><p>Ein Tag voller Emotionen. Erinnerungen für euch und eure Gäste.</p><small>Produkte entdecken →</small></a>
@@ -190,7 +170,6 @@ const packageGroups = offers
       <ul class="hom-gallery-grid" aria-label="Gestalterische Platzhalter für künftige Kundenfotos">
         <li><span>Fotobox</span><strong>Spontane Momente</strong></li>
         <li><span>Fotospiegel</span><strong>Großer Auftritt</strong></li>
-        <li><span>Magazinbox</span><strong>Cover-Moment</strong></li>
         <li><span>MEMORA EVENT</span><strong>Dein Event im Mittelpunkt</strong></li>
       </ul>
     ) : (

@@ -73,10 +73,10 @@ try {
   assert.equal(structured['@type'], 'WebPage');
   assert.equal(structured.url, undefined, 'draft structured data must not claim a public URL');
   assert.equal(structured.mainEntity['@type'], 'ItemList');
-  assert.equal(structured.mainEntity.numberOfItems, 3);
+  assert.equal(structured.mainEntity.numberOfItems, 2);
   assert.deepEqual(
     structured.mainEntity.itemListElement.map((item) => item.position),
-    [1, 2, 3],
+    [1, 2],
   );
   assert.ok(
     structured.mainEntity.itemListElement.every((item) => item.item['@type'] === 'Service'),
@@ -174,9 +174,9 @@ try {
   });
   assert.match(renderRobotsTxt(productionSeo), /Sitemap: https:\/\/site\.example\.invalid\/sitemap\.xml/);
   assert.match(renderSitemapXml(productionSeo), /<loc>https:\/\/site\.example\.invalid\/<\/loc>/);
-  const publicSitemap = renderSitemapXml(productionSeo, ['/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/', '/produkte/magazinbox/']);
-  assert.equal((publicSitemap.match(/<loc>/g) ?? []).length, 5, 'production sitemap must include homepage, prices and three products');
-  for (const path of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/', '/produkte/magazinbox/']) {
+  const publicSitemap = renderSitemapXml(productionSeo, ['/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']);
+  assert.equal((publicSitemap.match(/<loc>/g) ?? []).length, 4, 'production sitemap must include homepage, prices and two products');
+  for (const path of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
     assert.ok(publicSitemap.includes('<loc>https://site.example.invalid' + path + '</loc>'), 'missing canonical sitemap path: ' + path);
   }
   assert.doesNotMatch(publicSitemap, /\/demo\//);

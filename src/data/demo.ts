@@ -1,3 +1,4 @@
+import { isKnownProductionOffer } from '../../shared/inquiry-contract';
 import benefits from '../content/benefits.json';
 import faqs from '../content/faqs.json';
 import gallery from '../content/gallery.json';
@@ -55,7 +56,7 @@ const siteEntry = site[0] as CanonicalSite | undefined;
 if (!siteEntry) throw new Error('MEMORA EVENT site settings are missing.');
 export const demoSite: CanonicalSite = siteEntry;
 
-export const demoOffers = [...(offers as CanonicalOffer[])].sort(bySortOrder).map((offer) => ({
+export const demoOffers = [...(offers as CanonicalOffer[])].filter((offer) => isKnownProductionOffer(offer.id)).sort(bySortOrder).map((offer) => ({
   id: offer.id,
   slug: offer.slug,
   title: offer.title,
@@ -66,7 +67,7 @@ export const demoOffers = [...(offers as CanonicalOffer[])].sort(bySortOrder).ma
   highlights: [...offer.highlights],
 }));
 
-export const demoPackages = projectPackages(packages as CanonicalPackage[]);
+export const demoPackages = projectPackages((packages as CanonicalPackage[]).filter((item) => isKnownProductionOffer(item.offerId)));
 export const demoGallery = projectGallery(gallery as CanonicalGallery[]);
 
 export const demoBenefits = [...benefits].sort(bySortOrder).map((benefit) => ({

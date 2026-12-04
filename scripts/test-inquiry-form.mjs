@@ -440,7 +440,7 @@ try {
   assert.equal(attr(elements(priceHead, 'link').find((node) => attr(node, 'rel') === 'canonical'), 'href'), 'https://memoraevents.de/preise/');
   assert.ok(elements(productivePrices, 'a').some((node) => attr(node, 'href') === '/'), 'production price logo must lead to canonical homepage');
   assert.ok(elements(productivePrices, 'a').some((node) => attr(node, 'href') === '/anfrage/'), 'production price nav must lead to working inquiry wizard');
-  for (const offer of JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8'))) {
+  for (const offer of JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id))) {
     const product = parse(readFileSync(join(fixtureRoot, 'dist/produkte', offer.slug, 'index.html'), 'utf8'));
     const productHead = elements(product, 'head')[0];
     assert.equal(elements(productHead, 'meta').some((node) => attr(node, 'name') === 'robots'), false, 'approved product must become indexable: ' + offer.slug);
@@ -452,9 +452,9 @@ try {
     assert.ok(elements(homeCard, 'a').some((node) => attr(node, 'href') === '/anfrage/?produkt=' + offer.id), 'production homepage card must preselect product: ' + offer.id);
   }
   const approvedSitemap = readFileSync(join(fixtureRoot, 'dist/sitemap.xml'), 'utf8');
-  assert.equal((approvedSitemap.match(/<loc>/g) ?? []).length, 5, 'approved sitemap must list homepage, prices and products');
+  assert.equal((approvedSitemap.match(/<loc>/g) ?? []).length, 4, 'approved sitemap must list homepage, prices and products');
   assert.doesNotMatch(approvedSitemap, /\/demo\//);
-  for (const route of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/', '/produkte/magazinbox/']) {
+  for (const route of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
     assert.ok(approvedSitemap.includes('<loc>https://memoraevents.de' + route + '</loc>'), 'approved sitemap misses ' + route);
   }
   for (const item of approvedPackages) {

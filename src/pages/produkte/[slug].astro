@@ -42,10 +42,10 @@ const others = demoOffers.filter((item) => item.id !== offer.id);
       </div>
     </section>
     <section class="memora-product-related shell" aria-labelledby="related-title">
-      <header class="hom-section-heading"><p class="eyebrow">Weitere Fotomomente</p><h2 id="related-title">Entdecke auch <em>unsere anderen Produkte.</em></h2></header>
+      <header class="hom-section-heading"><p class="eyebrow">Weitere Fotomomente</p><h2 id="related-title">Entdecke auch <em>unser zweites Angebot.</em></h2></header>
       <div class="memora-product-package-grid">{others.map((item) => <a class="hom-package-card" href={`${assetBase}produkte/${item.slug}/`}><h3>{item.title}</h3><p>{item.description}</p><span class="memora-product-link">Produkt entdecken →</span></a>)}</div>
     </section>
     <section class="memora-product-cta"><div class="shell"><p class="eyebrow">Dein Event beginnt hier</p><h2>Ein Moment.<br /><em>Viele Erinnerungen.</em></h2><p>Sieh dir den vorgesehenen Anfrageablauf mit Datum, Ort und Produktwahl an.</p><a class="button button-primary" href={wizardFor()}>Auswahl zusammenstellen →</a></div></section>
   </main>
-  <footer class="site-footer demo-footer shell"><a class="demo-brand" href={home} aria-label="MEMORA EVENT Start"><img src={`${assetBase}brand/memora-event-logo.svg`} alt="MEMORA EVENT" width="389" height="270" loading="lazy" decoding="async" /></a><p>Fotobox · Fotospiegel · Magazinbox<br /><a href={`${assetBase}impressum/`}>Impressum</a> · <a href={`${assetBase}datenschutz/`}>Datenschutz</a></p><a href={home}>Zur Startseite ↑</a></footer>
+  <footer class="site-footer demo-footer shell"><a class="demo-brand" href={home} aria-label="MEMORA EVENT Start"><img src={`${assetBase}brand/memora-event-logo.svg`} alt="MEMORA EVENT" width="389" height="270" loading="lazy" decoding="async" /></a><p>Fotobox · Fotospiegel<br /><a href={`${assetBase}impressum/`}>Impressum</a> · <a href={`${assetBase}datenschutz/`}>Datenschutz</a></p><a href={home}>Zur Startseite ↑</a></footer>
 </BaseLayout>

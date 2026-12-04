@@ -163,7 +163,7 @@ try {
   assert.match(demoText, /Momente. Stilvoll inszeniert./);
   assert.match(demoText, /Fotobox/);
   assert.match(demoText, /Fotospiegel/);
-  assert.match(demoText, /Magazinbox/);
+  assert.doesNotMatch(demoHtml, /Magazinbox|magazinbox|memora-future|Eventdekoration|Gastgeschenke|Papeterie/);
   assert.match(demoText, /Warum MEMORA EVENT/);
   assert.match(demoText, /Pakete/);
   assert.match(demoText, /Galerie/);
@@ -180,14 +180,14 @@ try {
   assert.doesNotMatch(demoText, /Lorem ipsum|TODO|example\.invalid/i);
   assert.doesNotMatch(demoText, /Customer Journey|Datenstruktur|Layoutumbau|Business-Nummer noch offen|Private Formular-Preview|Bestandteil des Zielbilds|Die Website ist so aufgebaut/i);
   const offerDetails = descendants(demo, (node) => node.nodeName === 'details' && hasClass(node, 'demo-offer-details'));
-  assert.equal(offerDetails.length, 3, 'each offer needs a real expandable Mehr-erfahren disclosure');
+  assert.equal(offerDetails.length, 2, 'each offer needs a real expandable Mehr-erfahren disclosure');
   for (const detail of offerDetails) assert.match(textContent(detail), /Mehr erfahren/);
   const inquiryChoices = elements(demo, 'a').filter((node) => hasAttr(node, 'data-demo-offer-choice'));
   assert.equal(inquiryChoices.length, 0, 'disabled Stage-1 inquiry must not expose product-preselection behavior');
   assert.doesNotMatch(demoHtml, /mailto:|tel:/i);
   assert.doesNotMatch(demoHtml, /wa\.me\//i, 'WhatsApp must stay unlinked until a real business number is configured');
   const approvedPackages = JSON.parse(readFileSync(join(repo, 'src/content/packages.json'), 'utf8'));
-  const mainOffers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8'));
+  const mainOffers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id));
   for (const offer of mainOffers) {
     const card = descendants(demo, (node) => attr(node, 'id') === 'angebot-' + offer.slug)[0];
     assert.ok(card, 'missing product card: ' + offer.slug);
@@ -308,16 +308,18 @@ try {
       );
     } else {
       assert.ok(
-        ['/preise/', '/demo/', '/demo/konfigurator/', '/impressum/', '/datenschutz/', '/produkte/fotobox/', '/produkte/fotospiegel/', '/produkte/magazinbox/'].includes(href) || directOfferHrefs.has(href),
+        ['/preise/', '/demo/', '/demo/konfigurator/', '/impressum/', '/datenschutz/', '/produkte/fotobox/', '/produkte/fotospiegel/'].includes(href) || directOfferHrefs.has(href),
         `unexpected external or dead demo link ${href}`,
       );
     }
   }
 
+  assert.throws(() => readFileSync(join(outDir, 'produkte', 'magazinbox', 'index.html')), { code: 'ENOENT' });
   // T065: public product links must resolve to real static pages with unchanged customer content.
-  const offers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8'));
+  const offers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id));
   for (const offer of offers) {
     const productHtml = readFileSync(join(outDir, 'produkte', offer.slug, 'index.html'), 'utf8');
+    assert.doesNotMatch(productHtml, /Magazinbox|magazinbox/);
     const product = parse(productHtml);
     const productText = textContent(elements(product, 'main')[0]);
     assert.equal(elements(product, 'h1').length, 1);

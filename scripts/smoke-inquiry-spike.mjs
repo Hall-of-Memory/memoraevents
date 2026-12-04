@@ -250,6 +250,7 @@ try {
   );
   assert.equal(validationView.calls.outcomes.at(-1)?.code, 'validation-failed');
   assert.equal((await post({ ...valid, offerId: 'unknown-offer' })).status, 422);
+  assert.equal((await post({ ...valid, offerId: 'magazinbox', packageId: undefined })).status, 422);
 
   rejectionChild = spawn(
     wrangler,

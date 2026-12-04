@@ -121,7 +121,7 @@ async function run() {
         stageOneSafe(state, path, width);
         checks.push(width + ' ' + path + ' sendefrei');
       }
-      for (const offer of ['fotobox', 'fotospiegel', 'magazinbox']) {
+      for (const offer of ['fotobox', 'fotospiegel']) {
         await navigate(cdp, sessionId, '/demo/');
         const clicked = await evaluate(cdp, sessionId, '(() => {'
           + 'const a=document.querySelector("#angebot-' + offer + ' .hom-product-actions a");'
@@ -133,7 +133,7 @@ async function run() {
         stageOneSafe(await evaluate(cdp, sessionId, domState), '/demo/konfigurator/', width);
         checks.push(width + ' homepage ' + offer + ' CTA');
       }
-      for (const offer of ['fotobox', 'fotospiegel', 'magazinbox']) {
+      for (const offer of ['fotobox', 'fotospiegel']) {
         const path = '/produkte/' + offer + '/';
         await navigate(cdp, sessionId, path);
         const activated = await evaluate(cdp, sessionId, '(() => {'
