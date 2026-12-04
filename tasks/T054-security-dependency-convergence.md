@@ -1,6 +1,6 @@
 ---
 id: T054
-status: active
+status: done
 priority: P1
 dependencies: [T012]
 ---
@@ -147,3 +147,8 @@ Auf exakt PR-Head 5741c3e926981c840b14a56c58890685fc05b956 ohne Source- oder Kon
 - Gezielt `astro=7.4.14`, `wrangler=4.171.0`; keine übrigen direkten Produkt-Dependency-Updates. `npm ci` nach erstem Lockfile-Rebuild scheiterte mit EUSAGE: der alte Root-Peer `@types/node=18.19.130` widersprach dem neuen Vite-Peer `^20.19.0 || >=22.12.0`. Behoben durch expliziten, zur bestehenden Node-22-Laufzeit passenden Dev-Pin `@types/node=22.20.7`, regulär generiertes Lockfile (kein `--legacy-peer-deps`, kein `--force`).
 - Node 22.23.4: sauberes `npm ci` (Job `bcc75029c96b`), 349 Pakete installiert, Audit **0 vulnerabilities**. Vollständiges `npm run verify` einschließlich Chromium, Gallery-/Inquiry-/Privacy-Tests, Release-Gates und Worker-/Site-Dry-Runs: **23 PASS, 0 FAIL, 0 BLOCKED** (Job `77aef9dfca0e`).
 - Noch offen: exakte PR-CI, geschützter Merge und Live-Abnahme des neuen Stands. Keine Geschäftsfreigaben, echten Anfragen, Ressourcen oder Zugangsdaten geändert. T076-Live-Evidenz separat in T076 dokumentiert.
+
+### Integration und Live-Abnahme — 04.12.2026
+
+- PR #147 (Head `813857b68b284e1452908b455de1fae48ca44ca9`) nach fünf signierten Review-Achsen und erfolgreicher CI/Provider-Preview regulär gemergt: `d2f917418a94cb40e31e136989a786f337b131b1`. Main Verify und Pages-Runtime [47395314617](https://github.com/Hall-of-Memory/memoraevents/actions/runs/47395314617), Cloudflare-Produktionsbuild `258a2338-90eb-4700-b303-c60d991d3ff7` erfolgreich. Live-Smoke `grabowski-job-a6c3a438fa8e` PASS: vier Breiten, beide Angebote, zwölf Paketlinks, Wizard, null Writes. Nach PR #148 erneut `npm ci`: 0 Vulnerabilities, Verify 23/23, Live-Smoke `grabowski-job-b0f373ea4e85` PASS.
+- GitHub meldete beim Readback weiterhin 46 offene Dependabot-Alerts (darunter 2 critical, 17 high); ihre gemeldeten betroffenen Bereiche treffen auf den aktuell geprüften Lockfile-Stand nicht zu: Astro 7.4.14, zod 4.6.7, undici 7.30.2/8.12.3, fast-uri 3.1.9, Vite 8.4.1, devalue 6.0.4, source-map-js 1.3.0, sharp 0.35.5, svgo 4.1.0; js-yaml nicht vorhanden. Keine Alerts manuell geschlossen oder als vollständig bereinigt behauptet. GitHub-Alert-Abgleich bleibt ein separater administrativer Rest; die tatsächliche Dependency-Wartung und Regression sind abgenommen. Keine neuen Produktionsressourcen oder Launchfreigaben.
