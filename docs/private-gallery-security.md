@@ -32,3 +32,7 @@ Der Token-Hash ist ausdrücklich nur für **zufällig erzeugte hochentropische T
 - Aufbewahrungs-/Löschautomatik
 
 Diese Punkte bleiben in T025, bis Kunden- und Betriebsentscheidungen vorliegen. T026 belegt nur den wiederverwendbaren Security-Kern.
+
+## HTTP-Mediengrenze (2026-12-04)
+
+Der ungemountete Handler `servePrivateGalleryMedia` nutzt die T026-Grants und überprüft das angeforderte Event und Asset vor dem Objektzugriff. Testtransport: Authorization-Bearer-Header, keine Zugangstokens in Query-Parametern; keine Festlegung der späteren Kunden-UX. Private No-Store-Header, restriktive Medientypen, generische Ablehnungen und keine Weiterleitung auf öffentliche Objekt-URLs. Der Speicheradapter ist eine Vertrauensgrenze: aktuelle autoritative Grant-Daten, eventgebundene private Objektauflösung, keine unvalidierten Dateipfade oder Token-Logs. Revocation kann bereits übertragene Bytes nicht zurückholen. `npm run test:gallery-access` deckt die synthetischen HTTP-Verträge ab. Es existiert noch keine produktive Route oder Speicherintegration; End-to-End-Nachweis gegen echte Infrastruktur bleibt T025.

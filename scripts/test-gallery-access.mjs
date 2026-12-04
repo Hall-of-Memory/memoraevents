@@ -96,3 +96,5 @@ assert.equal(persistedGrant.includes(tokenA), false, 'grant persistence must not
 assert.ok(persistedGrant.includes(hashA), 'grant persistence is expected to contain only the token hash');
 
 console.log('gallery-access-domain-ok');
+
+await import('./test-private-gallery-media.mjs');

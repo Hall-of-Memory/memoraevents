@@ -92,3 +92,7 @@ Diese Foundation entscheidet bewusst noch nicht zwischen persönlichem Link und 
 - Datenschutz-, Aufbewahrungs- und Löschregeln umgesetzt
 - responsive Kundenansicht geprüft
 - keine produktive Ressource oder laufende Kosten ohne vorherige Freigabe aktiviert
+
+## Technischer Teilnachweis 2026-12-04
+
+`src/domain/private-gallery-media.ts` bindet die bestehende T026-Autorisierung an eine noch nicht öffentlich geroutete Request/Response-Mediengrenze. Synthetischer Vertragstest `npm run test:gallery-access` prüft zwei Events mit gleicher Asset-ID, ungültige, abgelaufene und widerrufene Grants, Cross-Event- und Pfadmanipulationen, private Cache-Header und generische Fehler. Keine echte Speicherressource, kein Kundenmedium, keine endgültige Login- oder Downloadentscheidung. T025 bleibt bis zur fachlichen Entscheidung und produktiven End-to-End-Abnahme offen. Widerruf gilt für nachfolgende Requests, nicht bereits übertragene Bytes. Der spätere Adapter muss frische autoritative Grant-Daten und private, eventgebundene Objekte liefern.
