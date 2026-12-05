@@ -133,6 +133,26 @@ try {
     assert.equal(attr(image, 'decoding'), 'async');
   }
 
+  // Only the two explicitly approved public product images are presented.
+  const expectedPhotos = ['fotobox', 'fotospiegel'];
+  const productPhotos = images.filter((node) => hasAttr(node, 'data-product-photo'));
+  assert.deepEqual(productPhotos.map((node) => attr(node, 'data-product-photo')), expectedPhotos);
+  for (const product of expectedPhotos) {
+    const image = productPhotos.find((node) => attr(node, 'data-product-photo') === product);
+    assert.equal(attr(image, 'src'), '/products/' + product + '.webp');
+    assert.equal(attr(image, 'loading'), 'lazy');
+    assert.equal(attr(image, 'width'), '945');
+    assert.equal(attr(image, 'height'), '1182');
+    assert.ok(attr(image, 'alt')?.length > 15);
+    assert.ok(statSync(localAssetPath(attr(image, 'src'))).size < 100 * 1024);
+    const detail = parse(readFileSync(join(outDir, 'produkte', product, 'index.html'), 'utf8'));
+    const photo = elements(detail, 'img').find((node) => hasAttr(node, 'data-product-photo'));
+    assert.equal(attr(photo, 'src'), attr(image, 'src'));
+    assert.equal(attr(photo, 'data-product-photo'), product);
+    assert.equal(attr(photo, 'loading'), 'eager');
+  }
+  assert.deepEqual(readdirSync(join(outDir, 'products')).sort(), ['fotobox.webp', 'fotospiegel.webp']);
+
   const csp = meta.find((node) => attr(node, 'http-equiv') === 'Content-Security-Policy');
   assert.match(attr(csp, 'content'), /default-src 'self'/);
   assert.match(attr(csp, 'content'), /object-src 'none'/);

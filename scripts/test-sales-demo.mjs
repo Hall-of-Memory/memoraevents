@@ -211,15 +211,18 @@ try {
   }
 
   const images = elements(demo, 'img');
-  assert.equal(images.length, 4, 'three logos and one event photo; products use decorative SVG illustrations');
+  assert.equal(images.length, 6, 'three logos, one event photo and the two approved product photographs');
   const imageSources = images.map((image) => attr(image, 'src'));
   assert.equal(imageSources.filter((src) => src === '/brand/memora-event-logo.svg').length, 3);
   assert.equal(imageSources.filter((src) => src === '/brand/hall-of-memory-logo-dark.jpg').length, 0);
   assert.equal(imageSources.filter((src) => src === '/brand/hall-of-memory-logo-light.jpg').length, 0);
   assert.equal(imageSources.filter((src) => src === '/demo/memora-event-example-event.webp').length, 1);
+  for (const product of ['fotobox', 'fotospiegel']) {
+    assert.equal(imageSources.filter((src) => src === '/products/' + product + '.webp').length, 1);
+  }
   for (const image of images) {
     const src = attr(image, 'src');
-    assert.ok(['/brand/memora-event-logo.svg', '/demo/memora-event-example-event.webp'].includes(src), `unexpected demo image source ${src}`);
+    assert.ok(['/brand/memora-event-logo.svg', '/demo/memora-event-example-event.webp', '/products/fotobox.webp', '/products/fotospiegel.webp'].includes(src), `unexpected demo image source ${src}`);
     assert.ok(attr(image, 'alt'), 'every visible demo image needs alt text');
     assert.ok(statSync(localAssetPath(src)).size > 0, `missing local image asset ${src}`);
   }
