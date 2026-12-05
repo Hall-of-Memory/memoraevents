@@ -1,6 +1,5 @@
 ---
 import EventIllustration from '../illustrations/EventIllustration.astro';
-import { packagesForOffer, resolveGalleryAssetSrc } from '../../lib/package-projection';
 
 interface Offer {
   id: string;
@@ -11,22 +10,6 @@ interface Offer {
   moreInfo: string;
   motif: 'flash' | 'mirror' | 'editorial';
   highlights: string[];
-}
-
-interface Package {
-  id: string;
-  offerId: string;
-  name: string;
-  summary: string;
-  priceLabel: string | null;
-  features: string[];
-}
-
-interface GalleryItem {
-  id: string;
-  src: string;
-  alt: string;
-  caption?: string;
 }
 
 interface Benefit {
@@ -42,8 +25,6 @@ interface Step {
 
 interface Props {
   offers: Offer[];
-  packages: Package[];
-  gallery: GalleryItem[];
   benefits: Benefit[];
   steps: Step[];
   assetBase: string;
@@ -51,10 +32,7 @@ interface Props {
   productWhatsAppHref: (product: string) => string | undefined;
 }
 
-const { offers, packages, gallery, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = Astro.props;
-const packageGroups = offers
-  .map((offer) => ({ offer, packages: packagesForOffer(packages, offer.id) }))
-  .filter(({ packages: offerPackages }) => offerPackages.length > 0);
+const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = Astro.props;
 ---
 <section class="hom-products" id="angebote" aria-labelledby="hom-products-title">
   <div class="shell">
@@ -81,7 +59,7 @@ const packageGroups = offers
             </details>
             <a class="memora-product-link" href={`${assetBase}produkte/${offer.slug}/`}>Produkt entdecken <span aria-hidden="true">→</span></a>
             <div class="hom-product-actions">
-              <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={`${offer.title} auswählen`}>Auswahl zusammenstellen</a>
+              <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={`${offer.title} auswählen`}>Unverbindlich anfragen</a>
               {productWhatsAppHref(offer.title) && (
                 <a
                   href={productWhatsAppHref(offer.title)}
@@ -116,29 +94,15 @@ const packageGroups = offers
     </div>
   </div>
 </section>
-<section class="hom-packages" id="pakete" aria-labelledby="hom-packages-title">
+<section class="hom-packages" id="leistungen" aria-labelledby="hom-packages-title">
   <div class="shell hom-packages-grid">
-    <div>
-      <p class="eyebrow">Pakete</p>
-      <h2 id="hom-packages-title">So viel wie nötig. <em>So persönlich wie dein Event.</em></h2>
+    <div><p class="eyebrow">Individuelles Angebot</p><h2 id="hom-packages-title">So persönlich <em>wie dein Event.</em></h2></div>
+    <div class="hom-packages-copy">
+      <p>Wir stimmen die Ausstattung und den Leistungsumfang passend zu deinem Anlass ab. Nach deiner Anfrage erhältst du ein individuelles Angebot.</p>
+      <p>Je nach Produkt und Absprache sind folgende Ergänzungen vorgesehen:</p>
+      <ul><li>Individuelle Fotolayouts</li><li>Digitale Fotos</li><li>Requisiten</li><li>Roter Teppich</li><li>Goldene Absperrständer mit schwarzen und roten Samtseilen</li></ul>
+      <a href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
     </div>
-    {packages.length === 0 ? (
-      <div class="hom-packages-copy">
-        <p>Pakete und Preise werden nach der finalen Kundenfreigabe veröffentlicht. Bis dahin klären wir im Anfragebereich, welches Erlebnis und welcher Umfang zu deinem Anlass passen.</p>
-        <ul>
-          <li>Produkt und Eventart zuerst klären</li>
-          <li>Wünsche und gewünschte Ausstattung abstimmen</li>
-          <li>Danach ein passendes Angebot erhalten</li>
-        </ul>
-        <a href={wizardHref}>Paketauswahl zusammenstellen <span aria-hidden="true">→</span></a>
-      </div>
-    ) : (
-      <div class="hom-packages-copy hom-package-groups">
-        {packageGroups.map(({ offer, packages: offerPackages }) => <p><strong>{offer.title} ab {offerPackages[0]?.priceLabel}</strong></p>)}
-        <a href={`${assetBase}preise/`}>Alle Pakete & Preise ansehen →</a>
-        <a href={wizardHref}>Passendes Paket zusammenstellen <span aria-hidden="true">→</span></a>
-      </div>
-    )}
   </div>
 </section>
 
@@ -160,39 +124,11 @@ const packageGroups = offers
 <section class="hom-gallery" id="galerie" aria-labelledby="hom-gallery-title">
   <div class="shell">
     <header class="hom-section-heading hom-section-heading-light">
-      <p class="eyebrow">Galerie</p>
-      <h2 id="hom-gallery-title">Momente bekommen <em>eine Bühne.</em></h2>
-      {gallery.length === 0 && (
-        <p>Kundenfotos folgen nach Freigabe. Bis dahin zeigen wir gestalterische Platzhalter.</p>
-      )}
+      <p class="eyebrow">Ausblick · Demnächst verfügbar</p>
+      <h2 id="hom-gallery-title">Magazinbox.<br /><em>Dein Moment. Dein Cover.</em></h2>
+      <p>Ein besonderer Fotospot für zukünftige Events. Die Magazinbox ist derzeit noch nicht anfragbar.</p>
     </header>
-    {gallery.length === 0 ? (
-      <ul class="hom-gallery-grid" aria-label="Gestalterische Platzhalter für künftige Kundenfotos">
-        <li><span>Fotobox</span><strong>Spontane Momente</strong></li>
-        <li><span>Fotospiegel</span><strong>Großer Auftritt</strong></li>
-        <li><span>MEMORA EVENT</span><strong>Dein Event im Mittelpunkt</strong></li>
-      </ul>
-    ) : (
-      <ul
-        class="hom-gallery-grid"
-        data-content-gallery="true"
-        aria-label="MEMORA EVENT Galerie"
-        style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));grid-template-rows:none"
-      >
-        {gallery.map((item) => (
-          <li data-gallery-item={item.id} style="grid-row:auto;grid-column:auto;min-height:185px;padding:0">
-            <img
-              src={resolveGalleryAssetSrc(item.src, assetBase)}
-              alt={item.alt}
-              loading="lazy"
-              decoding="async"
-              style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"
-            />
-            {item.caption && <span class="hom-gallery-caption">{item.caption}</span>}
-          </li>
-        ))}
-      </ul>
-    )}
+    <EventIllustration kind="magazinbox" />
   </div>
 </section>
 
@@ -211,22 +147,5 @@ const packageGroups = offers
         </li>
       ))}
     </ol>
-  </div>
-</section>
-
-<section class="hom-customer" id="kundenbereich" aria-labelledby="hom-customer-title">
-  <div class="shell hom-customer-grid">
-    <div>
-      <p class="eyebrow">Nach dem Event</p>
-      <h2 id="hom-customer-title">Deine Erinnerungen. <em>Persönlich gesammelt.</em></h2>
-      <p>Nach dem Event kann deine Galerie über einen persönlichen Link oder Code erreichbar sein. Der konkrete Zugang wird erst mit dem freigegebenen Kundenbereich eingerichtet.</p>
-    </div>
-    <aside class="hom-customer-card" aria-label="Vorschau des persönlichen Kundenbereichs">
-      <span class="hom-customer-star" aria-hidden="true">✧</span>
-      <p>MEMORA EVENT</p>
-      <strong>Dein persönlicher Bereich</strong>
-      <small>Fotos ansehen · Erinnerungen wiederfinden</small>
-      <span class="hom-customer-preview">Vorschau Kundenbereich</span>
-    </aside>
   </div>
 </section>

@@ -82,7 +82,6 @@ function initializeInquiryForm(form: HTMLFormElement) {
     !turnstileContainer ||
     !turnstileStatus ||
     !offerSelect ||
-    !packageSelect ||
     !endpoint ||
     !siteKey
   ) {
@@ -90,13 +89,14 @@ function initializeInquiryForm(form: HTMLFormElement) {
   }
 
   const packageOptions = Array.from(
-    packageSelect.querySelectorAll<HTMLOptionElement>('option[data-offer-id]'),
+    packageSelect?.querySelectorAll<HTMLOptionElement>('option[data-offer-id]') ?? [],
   );
   const packageBindings = packageOptions.map((option) => ({
     id: option.value,
     offerId: option.dataset.offerId ?? '',
   }));
   const syncPackageSelect = () => {
+    if (!packageSelect) return;
     const projection = reconcilePackageSelection(
       packageBindings,
       offerSelect.value,
@@ -113,6 +113,10 @@ function initializeInquiryForm(form: HTMLFormElement) {
     }
     packageSelect.disabled = availableIds.size === 0;
   };
+  const requestedOffer = new URLSearchParams(location.search).get('produkt');
+  if (requestedOffer && Array.from(offerSelect.options).some(option => option.value === requestedOffer)) {
+    offerSelect.value = requestedOffer;
+  }
   offerSelect.addEventListener('change', syncPackageSelect);
   syncPackageSelect();
 
@@ -277,4 +281,10 @@ function initializeInquiryForm(form: HTMLFormElement) {
   }
 }
 
+// Draft preview contains only a disabled event-field group; selecting the requested
+// product from its allow-listed options has no storage or network side effects.
+for (const select of document.querySelectorAll<HTMLSelectElement>('[data-demo-inquiry-disabled] [data-offer-select]')) {
+  const product = new URLSearchParams(location.search).get('produkt');
+  if (product && Array.from(select.options).some(option => option.value === product)) select.value = product;
+}
 document.querySelectorAll<HTMLFormElement>('form[data-inquiry-form]').forEach(initializeInquiryForm);

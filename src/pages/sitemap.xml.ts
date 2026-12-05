@@ -8,7 +8,7 @@ export const prerender = true;
 export const GET: APIRoute = ({ site }) => {
   const launchStatus = siteContent[0]?.launchStatus === 'production' ? 'production' : 'draft';
   const state = resolveSeoState(site?.href, launchStatus);
-  return new Response(renderSitemapXml(state, ['/preise/', ...demoOffers.map((offer) => '/produkte/' + offer.slug + '/')]), {
+  return new Response(renderSitemapXml(state, ['/anfrage/', ...demoOffers.map((offer) => '/produkte/' + offer.slug + '/')]), {
     headers: { 'content-type': 'application/xml; charset=utf-8' },
   });
 };

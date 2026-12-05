@@ -2,28 +2,28 @@
   {
     "id": "angebote",
     "question": "Welche Event-Angebote gibt es aktuell?",
-    "answer": "Du kannst eine Fotobox oder einen Fotospiegel für deine Veranstaltung anfragen.",
+    "answer": "Du kannst eine Fotobox oder einen Fotospiegel für deine Veranstaltung anfragen. Die Magazinbox ist demnächst verfügbar.",
     "sortOrder": 10,
     "source": "internal-draft"
   },
   {
     "id": "anfrage",
     "question": "Wie stelle ich eine Anfrage?",
-    "answer": "Im Konfigurator wählst du Produkt, Paket und Veranstaltungsdaten. Im freigeschalteten Anfragebetrieb ergänzt du deine Kontaktdaten und sendest eine unverbindliche Anfrage. Eine Anfrage ist keine Buchung.",
+    "answer": "Wähle dein Produkt und nenne uns Veranstaltungsdatum, Ort und Kontaktdaten. Wir erstellen dir ein individuelles Angebot. Eine Anfrage ist keine Buchung.",
     "sortOrder": 20,
     "source": "internal-draft"
   },
   {
-    "id": "galerie-zugang",
-    "question": "Wie erhalte ich nach dem Event meine Bilder?",
-    "answer": "Vorgesehen ist ein geschützter persönlicher Link oder Code. Der Zugriff wird pro Veranstaltung getrennt, sodass ausschließlich die eigene Galerie erreichbar ist.",
+    "id": "leistungen",
+    "question": "Welche Zusatzleistungen gibt es?",
+    "answer": "Individuelle Fotolayouts, digitale Fotos, Requisiten, roter Teppich und goldene Absperrständer mit Samtseilen sind nach Absprache vorgesehen.",
     "sortOrder": 30,
     "source": "internal-draft"
   },
   {
-    "id": "paket",
-    "question": "Kann ich direkt ein Paket auswählen?",
-    "answer": "Ja. Die Fotobox- und Fotospiegelpakete mit Preisen und Druckumfängen kannst du auf der Preisseite vergleichen und im Konfigurator auswählen.",
+    "id": "angebot",
+    "question": "Wie erhalte ich ein Angebot?",
+    "answer": "Wir stimmen die Leistungen für deinen Anlass persönlich mit dir ab und erstellen ein individuelles Angebot.",
     "sortOrder": 40,
     "source": "internal-draft"
   }

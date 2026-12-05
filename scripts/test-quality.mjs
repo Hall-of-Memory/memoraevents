@@ -122,12 +122,7 @@ try {
   for (const button of elements(document, 'button')) {
     assert.ok(textContent(button), 'every button must have an accessible text label');
   }
-  const formError = descendants(document, (node) => hasAttr(node, 'data-form-error'))[0];
-  const formSuccess = descendants(document, (node) => hasAttr(node, 'data-form-success'))[0];
-  assert.equal(attr(formError, 'role'), 'alert');
-  assert.equal(attr(formError, 'tabindex'), '-1');
-  assert.equal(attr(formSuccess, 'role'), 'status');
-  assert.equal(attr(formSuccess, 'aria-live'), 'polite');
+  assert.equal(elements(document, 'form').length, 0, 'draft homepage must not collect contact data');
   const images = elements(document, 'img');
   const highPriorityImages = images.filter((image) => attr(image, 'fetchpriority') === 'high');
   assert.equal(highPriorityImages.length, 1, 'exactly one LCP image may be high priority');
@@ -141,7 +136,8 @@ try {
   const csp = meta.find((node) => attr(node, 'http-equiv') === 'Content-Security-Policy');
   assert.match(attr(csp, 'content'), /default-src 'self'/);
   assert.match(attr(csp, 'content'), /object-src 'none'/);
-  assert.match(attr(csp, 'content'), /https:\/\/inquiry\.example\.invalid/);
+  assert.doesNotMatch(attr(csp, 'content'), /https:\/\/inquiry\.example\.invalid/);
+  assert.match(attr(csp, 'content'), /form-action 'none'/);
   for (const script of elements(document, 'script').filter((node) => attr(node, 'src'))) {
     assert.ok((attr(script, 'src').startsWith('/_astro/') || attr(script, 'src') === '/memora-navigation.js'), 'shipped scripts must be first-party bundles');
     assert.ok(
@@ -174,9 +170,9 @@ try {
   });
   assert.match(renderRobotsTxt(productionSeo), /Sitemap: https:\/\/site\.example\.invalid\/sitemap\.xml/);
   assert.match(renderSitemapXml(productionSeo), /<loc>https:\/\/site\.example\.invalid\/<\/loc>/);
-  const publicSitemap = renderSitemapXml(productionSeo, ['/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']);
-  assert.equal((publicSitemap.match(/<loc>/g) ?? []).length, 4, 'production sitemap must include homepage, prices and two products');
-  for (const path of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
+  const publicSitemap = renderSitemapXml(productionSeo, ['/anfrage/', '/produkte/fotobox/', '/produkte/fotospiegel/']);
+  assert.equal((publicSitemap.match(/<loc>/g) ?? []).length, 4, 'production sitemap must include homepage, inquiry and two products');
+  for (const path of ['/', '/anfrage/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
     assert.ok(publicSitemap.includes('<loc>https://site.example.invalid' + path + '</loc>'), 'missing canonical sitemap path: ' + path);
   }
   assert.doesNotMatch(publicSitemap, /\/demo\//);
