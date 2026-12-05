@@ -344,6 +344,48 @@ const main = async () => {
     const summaries = [];
     const controlledRegressionCodes = [];
     for (const viewport of viewports) {
+      // The public root is intentionally more compact than the historical demo.
+      const rootPage = await openPage(cdp, origin + '/', viewport);
+      try {
+        const state = await evaluate(cdp, rootPage.sessionId, `(()=>{
+          const h=document.querySelector('h1'),rect=h?.getBoundingClientRect();
+          const cards=[...document.querySelectorAll('.hom-product-card')];
+          return {heading:h?.innerText.replace(/\\s+/g,' '),headingBottom:rect?.bottom,
+            sections:document.querySelectorAll('main > section').length,
+            height:document.documentElement.scrollHeight,
+            width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,
+            cards:cards.map(c=>({id:c.id,photo:c.querySelector('img')?.naturalWidth,preview:c.querySelector('.hom-product-actions a')?.innerText,href:c.querySelector('.hom-product-actions a')?.getAttribute('href')})),
+            steps:document.querySelectorAll('.hom-process-grid li').length,
+            form:document.querySelectorAll('form').length,sendLink:[...document.querySelectorAll('main a')].some(a=>a.innerText.includes('Unverbindlich anfragen')),
+            robots:document.querySelector('meta[name=robots]')?.content};
+        })()`);
+        visualEqual(state.sections,6,'VIS-INVARIANT-ROOT-STRUCTURE',viewport.name+': root section count');
+        visualCheck(state.heading?.includes('Fotobox & Fotospiegel') && state.headingBottom<viewport.height,'VIS-INVARIANT-ROOT-OFFER',viewport.name+': the offer must fit in the initial viewport');
+        visualCheck(state.width<=state.client+1,'VIS-INVARIANT-ROOT-OVERFLOW',viewport.name+': public root overflows');
+        visualEqual(state.steps,3,'VIS-INVARIANT-ROOT-PROCESS',viewport.name+': three customer steps');
+        visualCheck(state.form===0 && !state.sendLink && state.robots==='noindex,nofollow','VIS-INVARIANT-ROOT-SENDFREE',viewport.name+': draft must be truthful and send-free');
+        visualEqual(state.cards.length,2,'VIS-INVARIANT-ROOT-CATALOG',viewport.name+': only two active products');
+        for(const card of state.cards) {
+          visualCheck(card.photo>0 && card.preview==='Anfragevorschau' && card.href==='/anfrage/?produkt='+card.id.replace('angebot-',''),'VIS-INVARIANT-ROOT-PRODUCT',viewport.name+': product image or preview link invalid');
+        }
+        const screenshotBytes=await captureFullPage(cdp,rootPage.sessionId,join(artifacts,viewport.name+'-root.png'));
+        summaries.push({view:viewport.name,route:'/',screenshotBytes,height:state.height,settled:rootPage.settled});
+      } finally {
+        await cdp.send('Target.closeTarget',{targetId:rootPage.targetId});
+      }
+      for(const offer of ['fotobox','fotospiegel']) {
+        const route='/produkte/'+offer+'/';
+        const product=await openPage(cdp,origin+route,viewport);
+        try {
+          const state=await evaluate(cdp,product.sessionId,`(()=>({width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,photo:document.querySelector('main img')?.naturalWidth,links:[...document.querySelectorAll('main a[href*="produkt="]')].map(a=>({href:a.getAttribute('href'),label:a.innerText})),forms:document.querySelectorAll('form').length}))()`);
+          visualCheck(state.width<=state.client+1 && state.photo>0,'VIS-INVARIANT-PRODUCT-GEOMETRY',viewport.name+': '+offer+' image or overflow');
+          visualCheck(state.forms===0 && state.links.length===1 && state.links[0].href==='/anfrage/?produkt='+offer && state.links[0].label.includes('Anfragevorschau'),'VIS-INVARIANT-PRODUCT-CTA',viewport.name+': '+offer+' draft preselection');
+          const screenshotBytes=await captureFullPage(cdp,product.sessionId,join(artifacts,viewport.name+'-'+offer+'.png'));
+          summaries.push({view:viewport.name,route,screenshotBytes,settled:product.settled});
+        } finally {
+          await cdp.send('Target.closeTarget',{targetId:product.targetId});
+        }
+      }
       const demo = await openPage(cdp, `${origin}/demo/`, viewport);
       try {
         if (viewport.name === 'mobile') {

@@ -3,14 +3,13 @@
     "id": "fotobox",
     "slug": "fotobox",
     "title": "Fotobox",
-    "kicker": "Der Klassiker für dein Event",
-    "description": "Der Klassiker für dein Event. Fotos, einfache Bedienung und ein gemeinsames Erlebnis für deine Gäste.",
-    "moreInfo": "Die MEMORA EVENT Fotobox schafft einen unkomplizierten Fotomoment für Hochzeiten, Geburtstage, Firmenfeiern und besondere Events. Leistungen und Ausstattung stimmen wir persönlich mit dir ab.",
+    "kicker": "Der unkomplizierte Klassiker",
+    "description": "Gemeinsame Fotos mit deinen Gästen: eine klassische Fotobox für unkomplizierte Fotomomente.",
+    "moreInfo": "Die Fotobox eignet sich für Hochzeiten, Geburtstage und Firmenfeiern, bei denen Gäste gemeinsam Fotos machen möchten. Fotolayouts, Requisiten und digitale Fotos sind nach Absprache möglich.",
     "motif": "flash",
     "highlights": [
-      "Fotos für deine Gäste",
-      "Einfache Bedienung",
-      "Individuell fürs Event"
+      "Gemeinsame Gästefotos",
+      "Einfache Bedienung"
     ],
     "sortOrder": 10,
     "source": "customer-provided"
@@ -19,14 +18,13 @@
     "id": "fotospiegel",
     "slug": "fotospiegel",
     "title": "Fotospiegel",
-    "kicker": "Dein Event im Rampenlicht",
-    "description": "Der interaktive Fotospiegel wird selbst zum Highlight deiner Veranstaltung und verbindet hochwertige Fotos mit einem besonderen Erlebnis.",
-    "moreInfo": "Der MEMORA EVENT Fotospiegel verbindet Fototechnik mit einer auffälligen, eleganten Inszenierung. Den genauen Leistungsumfang stimmen wir passend zu deinem Event ab.",
+    "kicker": "Interaktive Fotokulisse",
+    "description": "Ein interaktiver Fotospiegel als auffälliger Fotospot für dein Event.",
+    "moreInfo": "Der Fotospiegel verbindet Fototechnik mit einer eleganten Inszenierung. Roter Teppich und goldene Absperrständer mit Samtseilen sind nach Absprache möglich.",
     "motif": "mirror",
     "highlights": [
-      "Interaktives Erlebnis",
-      "Hochwertige Fototechnik",
-      "Persönlich abgestimmte Ausstattung"
+      "Interaktiver Fotospiegel",
+      "Elegante Inszenierung"
     ],
     "sortOrder": 20,
     "source": "customer-provided"

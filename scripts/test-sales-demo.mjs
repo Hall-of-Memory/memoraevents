@@ -298,8 +298,8 @@ try {
     const heroWizardUrl = '/anfrage/?produkt=' + offer.id;
     assert.equal(
       elements(product, 'a').filter((node) => attr(node, 'href') === heroWizardUrl).length,
-      3,
-      `${offer.slug}: product CTAs must preselect this product`,
+      1,
+      `${offer.slug}: one explicit product CTA must preselect this product`,
     );
 
   }
@@ -332,6 +332,23 @@ try {
 
   assert.equal(elements(production, 'form').length, 0, 'draft canonical root must remain send-free');
   assert.match(productionHtml, /Anfragefunktion befindet sich in der Vorschau/);
+  const productionMain = elements(production, 'main')[0];
+  assert.equal((productionMain.childNodes ?? []).filter(node => node.nodeName === 'section').length, 6, 'compact root has six functional sections');
+  assert.match(textContent(elements(productionMain, 'h1')[0]), /Fotobox & Fotospiegel/);
+  for (const obsolete of ['demo-intro-strip','hom-benefits','memora-occasions','demo-inquiry']) {
+    assert.equal(descendants(productionMain,node => hasClass(node,obsolete)).length,0, 'redundant root section: '+obsolete);
+  }
+  noPrices(productionHtml);
+  assert.doesNotMatch(productionHtml, /mailto:|wa\.me\//i, 'unreleased root must not solicit email or WhatsApp inquiries');
+  assert.equal(attr(descendants(production,node=>hasClass(node,'nav-cta'))[0],'href'),'#kontakt');
+  for (const offer of mainOffers) {
+    const card = descendants(productionMain,node=>attr(node,'id')==='angebot-'+offer.slug)[0];
+    const preview = elements(card,'a').filter(node=>attr(node,'href')==='/anfrage/?produkt='+offer.id);
+    assert.equal(preview.length,1);
+    assert.match(textContent(preview[0]),/Anfragevorschau/);
+    assert.ok(elements(card,'a').some(node=>attr(node,'href')==='/produkte/'+offer.slug+'/'));
+  }
+  assert.ok(!textContent(productionMain).includes('Unverbindlich anfragen'), 'draft root must not advertise sending');
   assert.doesNotMatch(productionHtml, /Private Designpreview/);
   const productionStructured = elements(elements(production, 'head')[0], 'script').filter(
     (node) => attr(node, 'type') === 'application/ld+json',

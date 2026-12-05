@@ -95,7 +95,7 @@ const isPortraitAssetFrame = frameVariant === 10;
   apiConnectSource="'self'"
   canonicalUrl={isPreview ? undefined : seo.canonicalUrl}
   structuredData={isPreview ? undefined : structuredData}
-  bodyClass="demo-page"
+  bodyClass={isPreview ? "demo-page" : "demo-page memora-compact"}
   formActionSource="'none'"
 >
   {frameVariant && (
@@ -208,26 +208,25 @@ const isPortraitAssetFrame = frameVariant === 10;
     </div>
   )}
 
-  <MemoraHeader {homeHref} {assetBase} local inquiryHref={wizardHref} />
+  <MemoraHeader {homeHref} {assetBase} local inquiryHref={isPreview || inquiryActive ? wizardHref : "#kontakt"} inquiryLabel={isPreview || inquiryActive ? "Unverbindlich anfragen" : "Kontakt & Starttermin"} />
 
   <main id="main-content" tabindex="-1">
     <section class:list={["demo-hero", { "demo-hero-comparison": Boolean(frameVariant) }]} aria-labelledby="demo-title">
       <div class="demo-hero-copy">
-        <p class="eyebrow">Für die Momente, die bleiben</p>
-        <p class="demo-signature">Momente. Stilvoll inszeniert.</p>
-        <h1 id="demo-title">Dein Event.<br /><em>Unvergessliche Erinnerungen.</em></h1>
+        <p class="eyebrow">{isPreview ? "Für die Momente, die bleiben" : "MEMORA EVENT"}</p>
+        {isPreview && <p class="demo-signature">Momente. Stilvoll inszeniert.</p>}
+        <h1 id="demo-title">{isPreview ? <>Dein Event.<br /><em>Unvergessliche Erinnerungen.</em></> : <>Fotobox &amp; Fotospiegel<br /><em>für dein Event.</em></>}</h1>
         <p class="demo-hero-text">
-          Fotobox und Fotospiegel machen Erinnerungen zum Teil deines Events –
-          persönlich, hochwertig und mit Raum für genau den Moment, der zu deinem Anlass passt.
+          {isPreview ? "Fotobox und Fotospiegel machen Erinnerungen zum Teil deines Events – persönlich, hochwertig und mit Raum für genau den Moment, der zu deinem Anlass passt." : "Besondere Fotomomente für Hochzeiten, Geburtstage und Firmenfeiern."}
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
-          <a class="button button-ghost" href="#angebote">Produkte entdecken</a>
+          <a class="button button-primary" href={isPreview || inquiryActive ? wizardHref : "#angebote"}>{isPreview || inquiryActive ? "Unverbindlich anfragen" : "Produkte entdecken"} <span aria-hidden="true">→</span></a>
+          {(isPreview || inquiryActive) && <a class="button button-ghost" href="#angebote">Produkte entdecken</a>}
         </div>
-        <div class="demo-hero-points" role="group" aria-label="MEMORA EVENT auf einen Blick">
+        {isPreview && <div class="demo-hero-points" role="group" aria-label="MEMORA EVENT auf einen Blick">
           <span>Fotobox</span>
           <span>Fotospiegel</span>
-        </div>
+        </div>}
       </div>
 
       <figure class="demo-hero-media">
@@ -241,7 +240,7 @@ const isPortraitAssetFrame = frameVariant === 10;
       </figure>
     </section>
 
-    <section class="demo-intro-strip" aria-label="Event-Fokus">
+    {isPreview && <section class="demo-intro-strip" aria-label="Event-Fokus">
       <div class="shell">
         <p>Dein Anlass.</p>
         <span aria-hidden="true"></span>
@@ -249,7 +248,7 @@ const isPortraitAssetFrame = frameVariant === 10;
         <span aria-hidden="true"></span>
         <p>Deine Erinnerungen.</p>
       </div>
-    </section>
+    </section>}
 
     <LandingShowcase
       offers={demoOffers}
@@ -258,18 +257,21 @@ const isPortraitAssetFrame = frameVariant === 10;
       {assetBase}
       {wizardHref}
       {productWhatsAppHref}
+      compact={!isPreview}
+      {inquiryActive}
     />
-    <LandingInquiry isPreview={!inquiryActive} {wizardHref} />
+    {isPreview && <LandingInquiry isPreview={!inquiryActive} {wizardHref} />}
     <LandingFaqContact
       faqs={demoFaqs}
       isPreview={!inquiryActive}
       {wizardHref}
       {whatsappHref}
       {contactLogoSrc}
+      compact={!isPreview}
     />
   </main>
 
-  {whatsappHref ? (
+  {(isPreview || inquiryActive) && whatsappHref ? (
     <a
       class="demo-whatsapp-fab"
       href={whatsappHref}
@@ -288,7 +290,7 @@ const isPortraitAssetFrame = frameVariant === 10;
       <span class="demo-brand-copy"><small>Momente. Stilvoll inszeniert.</small></span>
     </a>
     <p>Fotobox · Fotospiegel<br />Event-Erlebnisse mit Raum für Erinnerungen.<br /><a href={`${assetBase}impressum/`}>Impressum</a> · <a href={`${assetBase}datenschutz/`}>Datenschutz</a></p>
-    <a href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
+    <a href={isPreview || inquiryActive ? wizardHref : "#kontakt"}>{isPreview || inquiryActive ? "Unverbindlich anfragen" : "Kontakt & Starttermin"} <span aria-hidden="true">→</span></a>
   </footer>
 
   {frameVariant && <script is:inline src={`${assetBase}frame-comparison.js`} defer></script>}

@@ -61,3 +61,6 @@ Der Nutzer hat im Projektchat die Veröffentlichung der zwei konkret bereitgeste
 - `public/products/fotospiegel.webp` — `e15c4d10a3126681894f532b454892c1e44ce6b860c057d4accf609c020eddb3` (95.674 Bytes; kundenseitig zugeordnete Hochzeitskulisse, beschreibender Alt-Text ohne zusätzliche Gerätebehauptung).
 
 Die Fotos erscheinen auf den zwei aktiven Produktkarten und den jeweiligen Detailseiten; vollständiges Bild, keine Retusche, Lazy-Loading auf der Landingpage. Andere Motive, private Quellen, Familienbilder und Eventmedien sind nicht von dieser Freigabe erfasst. Globale `publicMedia`-Freigabe bleibt deshalb unverändert false, ebenso Rechts-, Produktinhalts- und Anfragefreigaben. T010 bleibt für die übrigen Eingaben offen.
+
+## Nach dem Launch
+Die bestätigte Zuordnung des zweiten Fotos zum Fotospiegel bleibt unverändert; die öffentliche Bildunterschrift bezeichnet die festliche Kulisse ohne eine nicht sichtbare Gerätebehauptung. Aussagekräftigeres Foto des Fotospiegels in Benutzung und autorisierte Eventbilder vom 12.12.2026 als spätere Ergänzung. Weitere Bilder, Video und Kundenstimmen nicht als notwendige V1-Medien behandeln, sofern die tatsächlich verwendeten Medien rechtmäßig freigegeben sind. Historische öffentliche Preise/Pakete sind seit dem V1-Scope vom 05.12.2026 überholt.

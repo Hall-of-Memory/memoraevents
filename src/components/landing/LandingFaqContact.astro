@@ -10,31 +10,32 @@ interface Props {
   wizardHref: string;
   whatsappHref?: string;
   contactLogoSrc: string;
+  compact?: boolean;
 }
 
-const { faqs, isPreview, wizardHref, whatsappHref, contactLogoSrc } = Astro.props;
+const { faqs, isPreview, wizardHref, whatsappHref, contactLogoSrc, compact = false } = Astro.props;
 ---
 <section class="demo-faq-contact" id="kontakt" aria-labelledby="faq-title">
   <div class="shell demo-faq-contact-grid">
     <div class="demo-faq">
       <p class="eyebrow">FAQ</p>
-      <h2 id="faq-title">Kurz gefragt.<br /><em>Klar beantwortet.</em></h2>
+      <h2 id="faq-title">{compact ? "Häufige Fragen" : <>Kurz gefragt.<br /><em>Klar beantwortet.</em></>}</h2>
       <div class="demo-faq-list">
         {faqs.map((faq) => (
           <details>
             <summary>{faq.question}<span aria-hidden="true">+</span></summary>
-            <p>{faq.answer}</p>
+            <p>{compact && isPreview ? (faq.question === "Wie stelle ich eine Anfrage?" ? "Die Anfragefunktion befindet sich in der Vorschau. Nach Freischaltung kannst du dein Produkt, Veranstaltungsdatum, Ort und Kontaktdaten übermitteln." : faq.question === "Welche Event-Angebote gibt es aktuell?" ? "Zum Start sind Fotobox und Fotospiegel vorgesehen. Die Magazinbox ist demnächst verfügbar." : faq.answer) : faq.answer}</p>
           </details>
         ))}
       </div>
     </div>
     <aside class="demo-contact-card" aria-label="Direkter Kontakt">
-      <img class="demo-contact-logo" src={contactLogoSrc} alt="MEMORA EVENT" width="389" height="270" loading="lazy" decoding="async" />
+      {!compact && <img class="demo-contact-logo" src={contactLogoSrc} alt="MEMORA EVENT" width="389" height="270" loading="lazy" decoding="async" />}
       <p class="eyebrow">Direkter Kontakt</p>
-      <h3>Dein Event beginnt mit einer Nachricht.</h3>
+      <h3>{compact ? "MEMORA EVENT" : "Dein Event beginnt mit einer Nachricht."}</h3>
       <p>{isPreview ? 'Die Anfragefunktion befindet sich in der Vorschau.' : 'Nutze den Anfragebereich, damit wir die wichtigsten Eckdaten deiner Veranstaltung gemeinsam einordnen können.'}</p>
-      <a class="button button-primary" href={wizardHref}>Unverbindlich anfragen</a>
-      {whatsappHref ? (
+      {(!compact || !isPreview) && <a class="button button-primary" href={wizardHref}>Unverbindlich anfragen</a>}
+      {compact && isPreview ? <p>Die offizielle Freigabe steht noch aus.<br />E-Mail: Memoraevents@outlook.com</p> : whatsappHref ? (
         <a class="button button-ghost" href={whatsappHref} target="_blank" rel="noopener noreferrer">Per WhatsApp schreiben</a>
       ) : (
         <a class="button button-ghost" href="mailto:Memoraevents@outlook.com">E-Mail</a>
