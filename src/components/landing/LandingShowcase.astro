@@ -1,5 +1,6 @@
 ---
 import EventIllustration from '../illustrations/EventIllustration.astro';
+import ProductPhoto from '../ProductPhoto.astro';
 
 interface Offer {
   id: string;
@@ -45,7 +46,7 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = 
     <div class="hom-product-grid">
       {offers.map((offer) => (
         <article id={`angebot-${offer.slug}`} class="demo-offer-card hom-product-card" data-motif={offer.motif}>
-          <EventIllustration kind={offer.slug} />
+          <ProductPhoto kind={offer.slug} />
           <div class="hom-product-body">
             <p class="hom-product-kicker">{offer.kicker}</p>
             <h3>{offer.title}</h3>

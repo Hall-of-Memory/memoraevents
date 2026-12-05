@@ -152,7 +152,7 @@ async function run() {
       }
       for (const path of ['/demo/','/preise/','/produkte/fotobox/','/produkte/fotospiegel/','/demo/konfigurator/?produkt=fotobox&paket=fotobox-classic','/anfrage/?produkt=magazinbox']) {
         await navigate(cdp,sessionId,path);
-        const state=await evaluate(cdp,sessionId,'(()=>({price:/[0-9]+\\s*€/.test(document.body.innerText),packageFields:document.querySelectorAll("[name=packageId],[name=wizardPackage],[data-package-price-label]").length,packageLinks:[...document.querySelectorAll("a")].filter(a=>a.href.includes("paket=")).length,offer:document.querySelector("select[name=offerId]")?.value}))()');
+        const state=await evaluate(cdp,sessionId,'(()=>({price:/[0-9]+\\s*€/.test(document.body.innerText),packageFields:document.querySelectorAll("[name=packageId],[name=wizardPackage],[data-package-price-label]").length,packageLinks:[...document.querySelectorAll("a")].filter(a=>(a.getAttribute("href")||"").includes("paket=")).length,offer:document.querySelector("select[name=offerId]")?.value}))()');
         assert.equal(state.price,false,path+' leaked archived price');
         assert.equal(state.packageFields,0,path+' leaked package fields');
         assert.equal(state.packageLinks,0,path+' leaked package links');

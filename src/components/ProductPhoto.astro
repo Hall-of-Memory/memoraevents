@@ -1,0 +1,19 @@
+---
+import EventIllustration from './illustrations/EventIllustration.astro';
+
+interface Props { kind: string; large?: boolean; }
+const { kind, large = false } = Astro.props;
+const photos = {
+  fotobox: { file: 'fotobox.webp', alt: 'Schwarze Fotobox mit Ringlicht und Standfuß in festlichem Ambiente' },
+  fotospiegel: { file: 'fotospiegel.webp', alt: 'Festliche Hochzeitskulisse mit schwarzem Rahmen, Blumen und rotem Teppich' },
+};
+const photo = kind === 'fotobox' || kind === 'fotospiegel' ? photos[kind] : undefined;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
+---
+{photo ? (
+  <img class:list={['product-photo', { 'product-photo-large': large }]} data-product-photo={kind} src={base + 'products/' + photo.file} alt={photo.alt} width="945" height="1182" loading={large ? 'eager' : 'lazy'} decoding="async" fetchpriority={large ? 'high' : undefined} />
+) : <EventIllustration {kind} {large} />}
+<style>
+  .product-photo{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;align-self:center;background:#f3ead8}
+  .product-photo-large{border-radius:24px}
+</style>

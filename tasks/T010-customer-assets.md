@@ -52,3 +52,12 @@ Lieferung beziehungsweise Bestätigung der noch fehlenden Originaldaten. T010 bl
 **Tatsächlich verbleibende externe Inputs:** abschließende Freigabe der heute öffentlich sichtbaren Medien einschließlich Nutzungs-/Persönlichkeitsrechten (besonders Magazinbox-Familienfoto, weiterhin nicht ohne Rechte veröffentlichen); finale Produkttexte und Darstellung tatsächlich angebotener Leistungen; ausdrückliche Produktinhaltsfreigabe einschließlich der zwölf bereits umgesetzten Preisstufen; bestätigter öffentlicher Betreiberkontakt sowie tatsächliche Empfänger-/Absender-/Adminziele über T057. Falls weitere Eventbilder oder ein Hero-Video eingesetzt werden sollen, erst nach Lieferung und Freigabe. Eine angekündigte, nicht zwingende Referenzseite ist **kein Stage-2-Blocker**.
 
 Die kanonische Antwortvorlage für Betreiberangaben, reale Dienstleister und Medien-/Produktfakten befindet sich gesammelt in `docs/business-legal-ground-truth.md`. `src/release/production-approvals.json` bleibt bis zur expliziten belegten Freigabe `false`; T010 bleibt `blocked_external`. Keine fiktiven Kontaktdaten, Preis-Extras oder Bildrechte einsetzen.
+
+## Teilfreigabe Produktfotos — 05.12.2026
+
+Der Nutzer hat im Projektchat die Veröffentlichung der zwei konkret bereitgestellten Produktfotos ausdrücklich freigegeben („die produktfotos kannst du veröffentlichen“); die zweite Aufnahme zuvor ausdrücklich dem Fotospiegel zugeordnet. Nur folgende optimierte WebP-Exporte (945 × 1182 px, ohne EXIF/IPTC/XMP) werden öffentlich integriert:
+
+- `public/products/fotobox.webp` — `8a5173ac3cef8b26477b026d6ab2cfcb2c60a7117b3c1c721a3707a2e7e3ed52` (85.444 Bytes).
+- `public/products/fotospiegel.webp` — `e15c4d10a3126681894f532b454892c1e44ce6b860c057d4accf609c020eddb3` (95.674 Bytes; kundenseitig zugeordnete Hochzeitskulisse, beschreibender Alt-Text ohne zusätzliche Gerätebehauptung).
+
+Die Fotos erscheinen auf den zwei aktiven Produktkarten und den jeweiligen Detailseiten; vollständiges Bild, keine Retusche, Lazy-Loading auf der Landingpage. Andere Motive, private Quellen, Familienbilder und Eventmedien sind nicht von dieser Freigabe erfasst. Globale `publicMedia`-Freigabe bleibt deshalb unverändert false, ebenso Rechts-, Produktinhalts- und Anfragefreigaben. T010 bleibt für die übrigen Eingaben offen.

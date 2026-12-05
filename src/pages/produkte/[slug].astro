@@ -1,5 +1,5 @@
 ---
-import EventIllustration from '../../components/illustrations/EventIllustration.astro';
+import ProductPhoto from '../../components/ProductPhoto.astro';
 import MemoraHeader from '../../components/landing/MemoraHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { demoOffers, demoSite } from '../../data/demo';
@@ -28,7 +28,7 @@ const others = demoOffers.filter((item) => item.id !== offer.id);
         <p class="memora-product-lead">{offer.description}</p>
         <a class="button button-primary" href={wizardFor()}>Unverbindlich anfragen →</a>
       </div>
-      <EventIllustration kind={offer.slug} large />
+      <ProductPhoto kind={offer.slug} large />
     </section>
     <section class="memora-product-details shell" aria-labelledby="product-details-title">
       <header><p class="eyebrow">Das Erlebnis</p><h2 id="product-details-title">Für deinen Anlass.<br /><em>Mit deinem Stil.</em></h2></header>
