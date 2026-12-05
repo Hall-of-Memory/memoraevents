@@ -4,9 +4,7 @@ import MemoraHeader from './landing/MemoraHeader.astro';
 import InquiryEventFields from './InquiryEventFields.astro';
 import { demoOffers, demoSite } from '../data/demo';
 import { inquiryLimits } from '../lib/inquiry';
-import { resolveInquiryPublicConfig } from '../lib/inquiry-config';
-import productionApprovals from '../release/production-approvals.json';
-import inquiryDataPolicy from '../release/inquiry-data-policy.json';
+import { resolveInquiryRelease } from '../lib/inquiry-release';
 import '../styles/demo.css';
 import '../styles/inquiry-production.css';
 
@@ -14,21 +12,15 @@ interface Props { mode?: 'preview' | 'production'; }
 const { mode = 'preview' } = Astro.props;
 const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 const home = demoSite.launchStatus === 'production' ? assetBase : assetBase + 'demo/';
-const inquiryConfig = resolveInquiryPublicConfig({
-  apiUrl: mode === 'production' ? import.meta.env.PUBLIC_INQUIRY_API_URL : undefined,
-  siteKey: mode === 'production' ? import.meta.env.PUBLIC_TURNSTILE_SITE_KEY : undefined,
-  development: mode === 'production' && import.meta.env.DEV,
+const { config: inquiryConfig, active: isProduction, seo } = resolveInquiryRelease({
+  productionMode: mode === 'production',
+  apiUrl: import.meta.env.PUBLIC_INQUIRY_API_URL,
+  siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
+  development: import.meta.env.DEV,
+  publicSiteUrl: Astro.site?.href,
 });
-const isProduction = mode === 'production' && demoSite.launchStatus === 'production'
-  && productionApprovals.legal.approved && !!productionApprovals.legal.evidenceRef
-  && productionApprovals.productContent.approved && !!productionApprovals.productContent.evidenceRef
-  && productionApprovals.publicMedia.approved && !!productionApprovals.publicMedia.evidenceRef
-  && inquiryDataPolicy.status === 'approved'
-  && Number.isInteger(inquiryDataPolicy.retentionDays) && (inquiryDataPolicy.retentionDays ?? 0) > 0
-  && !!inquiryDataPolicy.deletionMode && !!inquiryDataPolicy.policyEvidenceRef
-  && !!inquiryDataPolicy.enforcementEvidenceRef && inquiryConfig.configured;
 ---
-<BaseLayout title="Unverbindliche Anfrage – MEMORA EVENT" description="Fotobox oder Fotospiegel für dein Event unverbindlich anfragen. Du erhältst ein individuelles Angebot." noIndex={!isProduction} bodyClass="demo-page" formActionSource={isProduction ? "'self'" : "'none'"} apiConnectSource={isProduction ? inquiryConfig.apiConnectSource : "'self'"}>
+<BaseLayout title="Unverbindliche Anfrage – MEMORA EVENT" description="Fotobox oder Fotospiegel für dein Event unverbindlich anfragen. Du erhältst ein individuelles Angebot." noIndex={!seo.indexable} canonicalUrl={seo.canonicalUrl} bodyClass="demo-page" formActionSource={isProduction ? "'self'" : "'none'"} apiConnectSource={isProduction ? inquiryConfig.apiConnectSource : "'self'"}>
   <MemoraHeader homeHref={home} {assetBase} inquiryHref={assetBase + 'anfrage/'} />
   <main id="main-content" tabindex="-1" class="shell demo-section demo-inquiry">
     <div class="demo-inquiry-intro">
@@ -50,7 +42,7 @@ const isProduction = mode === 'production' && demoSite.launchStatus === 'product
           <label>Telefonnummer <span class="optional">optional</span><input type="tel" name="phone" maxlength={inquiryLimits.phone} autocomplete="tel" /></label>
           <label>Weitere Wünsche <span class="optional">optional</span><textarea name="message" maxlength={inquiryLimits.message} rows="4" placeholder="Was sollen wir über dein Event wissen?"></textarea></label>
         </fieldset>
-        <label class="consent-row"><input type="checkbox" name="privacyConsent" value="true" required aria-describedby="privacy-note" /><span>Ich habe die Datenschutzinformationen zur Anfrage gelesen.</span></label>
+        <label class="consent-row"><input type="checkbox" name="privacyConsent" value="true" required aria-describedby="privacy-note" /><span>Ich habe die Datenschutzinformationen zur Anfrage gelesen und stimme der Verarbeitung zu.</span></label>
         <p class="form-note" id="privacy-note">Informationen zur Verarbeitung deiner Daten findest du in unserer <a href={assetBase + 'datenschutz/'}>Datenschutzerklärung</a>.</p>
         <fieldset class="turnstile-field">
           <legend>Sicherheitsprüfung</legend>

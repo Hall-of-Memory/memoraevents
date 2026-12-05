@@ -458,6 +458,16 @@ try {
   assert.equal(attr(form, 'action'), undefined);
   const csp = elements(publicWizard, 'meta').find(node => attr(node, 'http-equiv') === 'Content-Security-Policy');
   assert.match(attr(csp, 'content'), /connect-src[^;]*https:\/\/inquiry\.example\.invalid/);
+  assert.match(attr(csp, 'content'), /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
+  assert.match(attr(csp, 'content'), /frame-src https:\/\/challenges\.cloudflare\.com/);
+  assert.ok(elements(publicWizard, 'script').some(node => attr(node, 'src')?.startsWith('/_astro/')), 'bundled form controller must be included');
+  const turnstile = descendants(form, node => hasAttr(node, 'data-turnstile-container'))[0];
+  const securityFieldset = ancestor(turnstile, 'fieldset');
+  assert.ok(securityFieldset && elements(securityFieldset, 'legend').length === 1, 'Turnstile must have a labeled fieldset');
+  const consent = controls.find(node => attr(node, 'name') === 'privacyConsent');
+  const labelText = descendants(ancestor(consent, 'label'), node => node.nodeName === '#text').map(node => node.value).join(' ').replace(/\s+/g,' ').trim();
+  assert.equal(labelText, 'Ich habe die Datenschutzinformationen zur Anfrage gelesen und stimme der Verarbeitung zu.');
+  assert.equal(attr(elements(publicWizard, 'link').find(node => attr(node, 'rel') === 'canonical'), 'href'), 'https://memoraevents.de/anfrage/');
   const error = descendants(form, node => hasAttr(node, 'data-form-error'))[0];
   const status = descendants(form, node => hasAttr(node, 'data-form-success'))[0];
   assert.equal(attr(error, 'role'), 'alert');
@@ -483,6 +493,21 @@ try {
   );
   assert.equal(descendants(previewWizard, (node) => hasAttr(node, 'data-inquiry-form')).length, 0);
   assert.ok(elements(previewWizard, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'));
+  // An otherwise production-root build with no inquiry API must not advertise
+  // a noindex form route in the sitemap, even with synthetic approvals.
+  const unconfigured = spawnSync(join(repo, 'node_modules/.bin/astro'), [
+    'build', '--root', fixtureRoot, '--outDir', join(fixtureRoot, 'blocked-dist'),
+  ], {
+    cwd: fixtureRoot, encoding: 'utf8', timeout: 90000,
+    env: { ...process.env, PUBLIC_SITE_URL: 'https://memoraevents.de', PUBLIC_INQUIRY_API_URL: '', PUBLIC_TURNSTILE_SITE_KEY: '' },
+  });
+  assert.equal(unconfigured.status, 0, 'unconfigured synthetic build failed: ' + unconfigured.stderr);
+  const blockedRequest = parse(readFileSync(join(fixtureRoot, 'blocked-dist/anfrage/index.html'), 'utf8'));
+  assert.equal(elements(blockedRequest,'form').length, 0);
+  assert.ok(elements(blockedRequest,'meta').some(node => attr(node,'name') === 'robots' && attr(node,'content') === 'noindex,nofollow'));
+  assert.equal(elements(blockedRequest,'link').some(node => attr(node,'rel') === 'canonical'), false);
+  assert.ok(!readFileSync(join(fixtureRoot,'blocked-dist/sitemap.xml'),'utf8').includes('/anfrage/'));
+
 } finally {
   rmSync(fixtureRoot, { recursive: true, force: true });
 }
