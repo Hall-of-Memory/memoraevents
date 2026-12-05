@@ -354,71 +354,12 @@ try {
     'a draft release must never expose an active wizard form even when public env vars are present',
   );
   assert.ok(elements(gatedWizard, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'));
-  const form = elements(document, 'form').find((node) => hasAttr(node, 'data-inquiry-form'));
-  assert.ok(form, 'built page must contain the active inquiry form');
-  assert.equal(attr(form, 'data-api-url'), 'https://inquiry.example.invalid/api/inquiries');
-  assert.equal(attr(form, 'data-turnstile-site-key'), LOCAL_TURNSTILE_SITE_KEY);
-
-  const controls = descendants(
-    form,
-    (node) => ['input', 'select', 'textarea'].includes(node.nodeName),
-  );
-  const requiredNames = [
-    'offerId',
-    'date',
-    'eventType',
-    'location',
-    'name',
-    'email',
-    'privacyConsent',
-  ];
-  for (const name of requiredNames) {
-    const control = controls.find((node) => attr(node, 'name') === name);
-    assert.ok(control, `missing ${name} control`);
-    assert.ok(hasAttr(control, 'required'), `${name} must be required`);
-    assert.ok(ancestor(control, 'label'), `${name} must have a real label`);
+  for (const page of [document, gatedWizard]) {
+    assert.equal(elements(page, 'form').length, 0, 'draft must not collect contact data even when public env vars are present');
+    assert.equal(descendants(page, node => ['name', 'email', 'phone', 'message', 'packageId'].includes(attr(node, 'name'))).length, 0);
+    const csp = elements(page, 'meta').find(node => attr(node, 'http-equiv') === 'Content-Security-Policy');
+    assert.match(attr(csp, 'content'), /form-action 'none'/);
   }
-  for (const name of ['packageId', 'phone', 'message']) {
-    const control = controls.find((node) => attr(node, 'name') === name);
-    assert.ok(control, `missing ${name} control`);
-    assert.equal(hasAttr(control, 'required'), false, `${name} must stay optional`);
-    assert.ok(ancestor(control, 'label'), `${name} must have a real label`);
-  }
-
-  const submit = descendants(
-    form,
-    (node) => node.nodeName === 'button' && attr(node, 'type') === 'submit',
-  )[0];
-  assert.ok(submit);
-  assert.equal(
-    hasAttr(submit, 'disabled'),
-    true,
-    'configured server-rendered HTML must stay fail-closed until the JS controller binds',
-  );
-  assert.equal(attr(form, 'method'), undefined, 'active form must not advertise a native fallback method');
-  assert.equal(attr(form, 'action'), undefined, 'active form must not advertise a native fallback action');
-  assert.ok(elements(form, 'fieldset').length > 0, 'Turnstile must have a named fieldset');
-  assert.ok(elements(form, 'legend').length > 0, 'Turnstile fieldset must have a legend');
-
-  const error = descendants(form, (node) => hasAttr(node, 'data-form-error'))[0];
-  const status = descendants(form, (node) => hasAttr(node, 'data-form-success'))[0];
-  assert.equal(attr(error, 'role'), 'alert');
-  assert.equal(attr(error, 'tabindex'), '-1');
-  assert.equal(attr(status, 'role'), 'status');
-  assert.equal(attr(status, 'aria-live'), 'polite');
-  assert.equal(attr(status, 'tabindex'), '-1');
-
-  const csp = elements(document, 'meta').find(
-    (node) => attr(node, 'http-equiv') === 'Content-Security-Policy',
-  );
-  assert.ok(csp);
-  assert.match(attr(csp, 'content'), /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
-  assert.match(attr(csp, 'content'), /frame-src https:\/\/challenges\.cloudflare\.com/);
-  assert.match(attr(csp, 'content'), /connect-src[^;]*https:\/\/inquiry\.example\.invalid/);
-  assert.ok(
-    elements(document, 'script').some((node) => attr(node, 'src')?.startsWith('/_astro/')),
-    'configured build must include the bundled form script',
-  );
 } finally {
   rmSync(outDir, { recursive: true, force: true });
 }
@@ -468,10 +409,9 @@ try {
   const previewWizard = parse(readFileSync(join(fixtureRoot, 'dist/demo/konfigurator/index.html'), 'utf8'));
   const productivePrices = parse(readFileSync(join(fixtureRoot, 'dist/preise/index.html'), 'utf8'));
   const productiveHome = parse(readFileSync(join(fixtureRoot, 'dist/index.html'), 'utf8'));
-  const approvedPackages = JSON.parse(readFileSync(join(repo, 'src/content/packages.json'), 'utf8'));
   const priceHead = elements(productivePrices, 'head')[0];
-  assert.equal(elements(priceHead, 'meta').some((node) => attr(node, 'name') === 'robots'), false, 'approved production prices must become indexable');
-  assert.equal(attr(elements(priceHead, 'link').find((node) => attr(node, 'rel') === 'canonical'), 'href'), 'https://memoraevents.de/preise/');
+  assert.ok(elements(priceHead, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'), 'retired price route stays noindex');
+  assert.equal(elements(priceHead, 'link').some(node => attr(node, 'rel') === 'canonical'), false);
   assert.ok(elements(productivePrices, 'a').some((node) => attr(node, 'href') === '/'), 'production price logo must lead to canonical homepage');
   assert.ok(elements(productivePrices, 'a').some((node) => attr(node, 'href') === '/anfrage/'), 'production price nav must lead to working inquiry wizard');
   for (const offer of JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id))) {
@@ -486,31 +426,59 @@ try {
     assert.ok(elements(homeCard, 'a').some((node) => attr(node, 'href') === '/anfrage/?produkt=' + offer.id), 'production homepage card must preselect product: ' + offer.id);
   }
   const approvedSitemap = readFileSync(join(fixtureRoot, 'dist/sitemap.xml'), 'utf8');
-  assert.equal((approvedSitemap.match(/<loc>/g) ?? []).length, 4, 'approved sitemap must list homepage, prices and products');
+  assert.equal((approvedSitemap.match(/<loc>/g) ?? []).length, 4, 'approved sitemap must list homepage, inquiry and products');
   assert.doesNotMatch(approvedSitemap, /\/demo\//);
-  for (const route of ['/', '/preise/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
+  for (const route of ['/', '/anfrage/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
     assert.ok(approvedSitemap.includes('<loc>https://memoraevents.de' + route + '</loc>'), 'approved sitemap misses ' + route);
   }
-  for (const item of approvedPackages) {
-    const selected = '/anfrage/?produkt=' + item.offerId + '&paket=' + item.id;
-    assert.ok(
-      elements(productivePrices, 'a').some((node) => attr(node, 'href') === selected),
-      'approved productive package CTA must lead to the V1 inquiry form: ' + item.id,
-    );
+  const publicPages = ['index.html', 'anfrage/index.html', 'preise/index.html', 'demo/index.html', 'demo/konfigurator/index.html', 'produkte/fotobox/index.html', 'produkte/fotospiegel/index.html'];
+  for (const page of publicPages) {
+    const html = readFileSync(join(fixtureRoot, 'dist', page), 'utf8');
+    assert.doesNotMatch(html, /(?:249|299|349|399|449|499|549|599)\s*(?:€|&#8364;|Euro)|[?&](?:amp;)?paket=|name="(?:packageId|wizardPackage)"|data-package-price-label/, page + ': archived prices and packages must not be public');
   }
-  const form = descendants(publicWizard, (node) => node.nodeName === 'form' && hasAttr(node, 'data-configurator-inquiry'))[0];
+  assert.equal(elements(productiveHome, 'form').length, 0, 'single inquiry form belongs only to /anfrage/');
+  const form = descendants(publicWizard, (node) => node.nodeName === 'form' && hasAttr(node, 'data-inquiry-form'))[0];
   assert.ok(form, 'a fully authorized synthetic production build must contain the V1 inquiry form');
   assert.ok(hasAttr(form, 'data-inquiry-form'), 'wizard must reuse the existing inquiry controller');
   assert.equal(attr(form, 'data-api-url'), 'https://inquiry.example.invalid/api/inquiries');
-  for (const name of ['offerId', 'packageId', 'date', 'eventType', 'location', 'name', 'email', 'privacyConsent']) {
+  for (const name of ['offerId', 'date', 'eventType', 'location', 'name', 'email', 'privacyConsent']) {
     assert.ok(descendants(form, (node) => attr(node, 'name') === name)[0], `missing V1 submission field ${name}`);
   }
-  for (const name of ['date', 'eventType', 'location']) {
-    const field = descendants(form, (node) => attr(node, 'name') === name)[0];
-    assert.equal(attr(field, 'type'), 'hidden', `${name} must be owned by the wizard, not copied by the user`);
+  const controls = descendants(form, node => ['input','select','textarea'].includes(node.nodeName));
+  for (const name of ['offerId', 'date', 'eventType', 'location', 'name', 'email', 'privacyConsent']) {
+    const field = controls.find(node => attr(node, 'name') === name);
+    assert.ok(field && hasAttr(field, 'required') && ancestor(field, 'label'), name + ' must be labeled and required');
+    assert.notEqual(attr(field, 'type'), 'hidden', name + ' must be directly editable');
   }
+  for (const name of ['phone', 'message']) {
+    const field = controls.find(node => attr(node, 'name') === name);
+    assert.ok(field && ancestor(field, 'label') && !hasAttr(field, 'required'));
+  }
+  assert.equal(attr(form, 'method'), 'post', 'native fallback must not put personal data in a GET URL');
+  assert.equal(attr(form, 'action'), undefined);
+  const csp = elements(publicWizard, 'meta').find(node => attr(node, 'http-equiv') === 'Content-Security-Policy');
+  assert.match(attr(csp, 'content'), /connect-src[^;]*https:\/\/inquiry\.example\.invalid/);
+  assert.match(attr(csp, 'content'), /script-src 'self' https:\/\/challenges\.cloudflare\.com/);
+  assert.match(attr(csp, 'content'), /frame-src https:\/\/challenges\.cloudflare\.com/);
+  assert.ok(elements(publicWizard, 'script').some(node => attr(node, 'src')?.startsWith('/_astro/')), 'bundled form controller must be included');
+  const turnstile = descendants(form, node => hasAttr(node, 'data-turnstile-container'))[0];
+  const securityFieldset = ancestor(turnstile, 'fieldset');
+  assert.ok(securityFieldset && elements(securityFieldset, 'legend').length === 1, 'Turnstile must have a labeled fieldset');
+  const consent = controls.find(node => attr(node, 'name') === 'privacyConsent');
+  const labelText = descendants(ancestor(consent, 'label'), node => node.nodeName === '#text').map(node => node.value).join(' ').replace(/\s+/g,' ').trim();
+  assert.equal(labelText, 'Ich habe die Datenschutzinformationen zur Anfrage gelesen und stimme der Verarbeitung zu.');
+  assert.equal(attr(elements(publicWizard, 'link').find(node => attr(node, 'rel') === 'canonical'), 'href'), 'https://memoraevents.de/anfrage/');
+  const error = descendants(form, node => hasAttr(node, 'data-form-error'))[0];
+  const status = descendants(form, node => hasAttr(node, 'data-form-success'))[0];
+  assert.equal(attr(error, 'role'), 'alert');
+  assert.equal(attr(error, 'tabindex'), '-1');
+  assert.equal(attr(status, 'role'), 'status');
+  assert.equal(attr(status, 'aria-live'), 'polite');
+  assert.equal(attr(status, 'tabindex'), '-1');
+  const offerSelect = controls.find(node => attr(node, 'name') === 'offerId');
+  assert.deepEqual(elements(offerSelect, 'option').map(node => attr(node, 'value')).filter(Boolean), ['fotobox','fotospiegel']);
   assert.equal(
-    descendants(form, (node) => ['price', 'subtotalCents', 'extraIds', 'wizardPackage'].includes(attr(node, 'name'))).length,
+    descendants(form, (node) => ['price', 'subtotalCents', 'extraIds', 'wizardPackage', 'packageId'].includes(attr(node, 'name'))).length,
     0,
     'browser prices or unapproved extras must never enter the production V1 payload',
   );
@@ -525,6 +493,21 @@ try {
   );
   assert.equal(descendants(previewWizard, (node) => hasAttr(node, 'data-inquiry-form')).length, 0);
   assert.ok(elements(previewWizard, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'));
+  // An otherwise production-root build with no inquiry API must not advertise
+  // a noindex form route in the sitemap, even with synthetic approvals.
+  const unconfigured = spawnSync(join(repo, 'node_modules/.bin/astro'), [
+    'build', '--root', fixtureRoot, '--outDir', join(fixtureRoot, 'blocked-dist'),
+  ], {
+    cwd: fixtureRoot, encoding: 'utf8', timeout: 90000,
+    env: { ...process.env, PUBLIC_SITE_URL: 'https://memoraevents.de', PUBLIC_INQUIRY_API_URL: '', PUBLIC_TURNSTILE_SITE_KEY: '' },
+  });
+  assert.equal(unconfigured.status, 0, 'unconfigured synthetic build failed: ' + unconfigured.stderr);
+  const blockedRequest = parse(readFileSync(join(fixtureRoot, 'blocked-dist/anfrage/index.html'), 'utf8'));
+  assert.equal(elements(blockedRequest,'form').length, 0);
+  assert.ok(elements(blockedRequest,'meta').some(node => attr(node,'name') === 'robots' && attr(node,'content') === 'noindex,nofollow'));
+  assert.equal(elements(blockedRequest,'link').some(node => attr(node,'rel') === 'canonical'), false);
+  assert.ok(!readFileSync(join(fixtureRoot,'blocked-dist/sitemap.xml'),'utf8').includes('/anfrage/'));
+
 } finally {
   rmSync(fixtureRoot, { recursive: true, force: true });
 }

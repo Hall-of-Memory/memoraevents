@@ -12,10 +12,9 @@ const sectionHref = (id: string) => local ? `#${id}` : `${homeHref}#${id}`;
     <button type="button" class="memora-menu-toggle" aria-expanded="false" aria-controls="memora-navigation" hidden>Menü <span aria-hidden="true">☰</span></button>
     <nav class="demo-nav" id="memora-navigation" aria-label="Hauptnavigation">
       <a href={sectionHref('angebote')}>Produkte</a>
-      <a href={sectionHref('pakete')}>Pakete & Preise</a>
-      <a href={sectionHref('galerie')}>Galerie</a>
+      <a href={sectionHref('leistungen')}>Leistungen</a>
       <a href={sectionHref('kontakt')}>FAQ & Kontakt</a>
-      <a href={inquiryHref ?? sectionHref('anfrage')} class="nav-cta">{inquiryHref ? "Auswahl zusammenstellen" : "Anfragebereich"}</a>
+      <a href={inquiryHref ?? sectionHref('anfrage')} class="nav-cta">{inquiryHref ? "Unverbindlich anfragen" : "Anfragebereich"}</a>
     </nav>
   </div>
 </header>

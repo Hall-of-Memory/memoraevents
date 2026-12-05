@@ -218,23 +218,12 @@ const showcaseSource = readFileSync(
 );
 const eventFieldsSource = readFileSync(join(repo, 'src', 'components', 'InquiryEventFields.astro'), 'utf8');
 const inquiryClientSource = readFileSync(join(repo, 'src', 'scripts', 'inquiry-form.ts'), 'utf8');
-assert.match(demoExperienceSource, /packages=\{demoPackages\}/);
-assert.match(demoExperienceSource, /gallery=\{demoGallery\}/);
-assert.match(showcaseSource, /id=\{`angebot-\$\{offer\.slug\}`\}/);
-assert.match(showcaseSource, /packagesForOffer\(packages, offer\.id\)/);
-assert.match(showcaseSource, /gallery\.map\(\(item\)/);
-assert.match(showcaseSource, /resolveGalleryAssetSrc\(item\.src, assetBase\)/);
-assert.match(showcaseSource, /data-content-gallery="true"/);
-assert.match(
-  showcaseSource,
-  /grid-template-columns:repeat\(auto-fit,minmax\(min\(100%,320px\),1fr\)\);grid-template-rows:none/,
-  'populated gallery must replace fixed demo columns/rows so sparse content has no empty tracks',
-);
-assert.ok(
-  (2 * 320) + 10 > 640 - 28,
-  'two populated gallery tracks plus their gap must not fit inside the <=640px shell contract',
-);
-assert.match(showcaseSource, /grid-row:auto;grid-column:auto;min-height:185px;padding:0/);
+// Launch V1 does not render the archived price or gallery projections.
+assert.doesNotMatch(demoExperienceSource, /packages=\{demoPackages\}|gallery=\{demoGallery\}/);
+assert.match(showcaseSource, /id=\{\x60angebot-\$\{offer\.slug\}\x60\}/);
+assert.doesNotMatch(showcaseSource, /packagesForOffer|priceLabel|gallery\.map|data-content-gallery|hom-customer-preview/);
+assert.match(showcaseSource, /Demnächst verfügbar/);
+assert.match(showcaseSource, /derzeit noch nicht anfragbar/);
 assert.match(eventFieldsSource, /data-offer-id=\{item\.offerId\}/);
 const bootstrapGuard = inquiryClientSource.indexOf('if (button) button.disabled = true;');
 const configGuard = inquiryClientSource.indexOf('!siteKey');

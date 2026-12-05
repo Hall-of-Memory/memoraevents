@@ -26,7 +26,7 @@
 | T022 | done | Gold Materiality Polish |
 | T023 | done | Opulent Gold Frame Polish |
 | T024 | done | Tablet Future Card Density Review |
-| T025 | planned | Geschützter Kunden-Fotobereich pro Veranstaltung (verbindliches P0-Produktziel) |
+| T025 | planned | Geschützter Kunden-Fotobereich pro Veranstaltung; gemäß V1-Entscheidung 05.12. nach dem Launch |
 | T026 | done | Private Gallery Security Foundation |
 | T027 | done | Legal-/Privacy-Struktur ohne erfundene Rechtstexte |
 | T028 | done | Demo CSS Headroom Refactor |
@@ -75,7 +75,7 @@
 | T067 | done | Dunkleres Logo und dezente animierte Produkt-/Servicezeichnungen |
 
 | T068 | done | Kundenauftrag: Fotobox-/Fotospiegel-Preisstufen nach Melody-Referenz |
-| T069 | active | Vierstufige Vorschau live; echter freigegebener Inquiry-Versand und Betreiberempfang fehlen |
+| T069 | active | Launch 09.12.2026: Anfrage ohne öffentliche Preise/Paketwahl, Betreiberzustellung und Kunden-Eingangsbestätigung; aktuelle V1-Entscheidung 05.12. |
 | T070 | done | MEMORA-Branding und Dokumentationsbereinigung erledigt; alte Domain-Weiterleitung/www-TLS auf Kundenwunsch gestrichen (06.11.2026) |
 | T071 | done | Sticky Header über volle Breite: dunkle Randstreifen nach Ankernavigation beheben |
 | T072 | done | iPad-Anfrageformular: Datum und Veranstaltungsart ohne Überlappung |

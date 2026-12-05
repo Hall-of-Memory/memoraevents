@@ -37,52 +37,37 @@ assert.deepEqual(badRootRefs, [], `root refs escaped preview base: ${JSON.string
 
 const demo = await readFile(path.join(root, 'demo/index.html'), 'utf8');
 assert.match(demo, /noindex,nofollow/);
-assert.ok(demo.includes(base + 'demo/konfigurator/'), 'homepage should expose working preview wizard CTA');
+assert.ok(demo.includes(base + 'anfrage/'), 'homepage must expose the V1 inquiry CTA');
 assert.equal((demo.match(/demo-offer-details/g) ?? []).length, 2);
-assert.doesNotMatch(demo, /Magazinbox|magazinbox|memora-future|Eventdekoration|Gastgeschenke|Papeterie/);
-assert.equal((demo.match(/data-demo-offer-choice=/g) ?? []).length, 0);
+assert.match(demo, /Magazinbox/);
+assert.match(demo, /Demnächst verfügbar/);
+assert.doesNotMatch(demo, /memora-future|Eventdekoration|Gastgeschenke|Papeterie|Vorschau Kundenbereich/);
 assert.match(demo, /data-demo-inquiry-disabled/);
-assert.match(demo, /ohne Anfrageversand/);
 assert.doesNotMatch(demo, /<form(?:\s|>)/i, 'public preview must not expose a contact form');
 assert.doesNotMatch(demo, /demo-inquiry\.js/);
-assert.ok(demo.includes(`${base}preise/`), 'price overview link must respect preview base');
 const prices = await readFile(path.join(root, 'preise/index.html'), 'utf8');
-assert.match(prices, /249 €|249 &#/);
-assert.ok(prices.includes(`${base}produkte/fotobox/`));
-assert.ok(prices.includes(`${base}produkte/fotospiegel/`));
-const wizard = await readFile(path.join(root, 'demo/konfigurator/index.html'), 'utf8');
-assert.match(wizard, /noindex,nofollow/);
-assert.match(wizard, /form-action 'none'/);
-assert.match(wizard, /data-wizard-step="0"/);
-assert.match(wizard, /data-wizard-step="3"/);
-assert.doesNotMatch(wizard, /name="email"|name="phone"|type="submit"/);
-const approvedWizardPackages = JSON.parse(await readFile('src/content/packages.json','utf8'));
-for (const entry of approvedWizardPackages) {
-  assert.ok(prices.includes(base + 'demo/konfigurator/?produkt=' + entry.offerId + '&amp;paket=' + entry.id),
-    'preview-base price deep link must preserve offer+package: ' + entry.id);
+assert.ok(prices.includes(base + 'anfrage/'));
+for (const route of ['anfrage/index.html', 'demo/konfigurator/index.html']) {
+  const request = await readFile(path.join(root, route), 'utf8');
+  assert.match(request, /noindex,nofollow/);
+  assert.match(request, /form-action 'none'/);
+  assert.match(request, /name="offerId"/);
+  assert.match(request, /name="date"/);
+  assert.match(request, /name="location"/);
+  assert.doesNotMatch(request, /<form(?:\s|>)|name="(?:email|phone|message|packageId|wizardPackage)"|type="submit"/i);
+  assert.doesNotMatch(request, /Magazinbox|magazinbox/);
 }
-
-assert.match(demo, /Vorschau Kundenbereich/);
-assert.doesNotMatch(demo, /Beispielzugang ansehen/);
-assert.doesNotMatch(demo, /Customer Journey|Datenstruktur|Private Formular-Preview|Business-Nummer noch offen/i);
-assert.match(demo, /<ul class="hom-gallery-grid" aria-label="Gestalterische Platzhalter für künftige Kundenfotos">/);
-assert.match(demo, /<aside class="hom-customer-card" aria-label="Vorschau des persönlichen Kundenbereichs">/);
-assert.doesNotMatch(demo, /<div class="hom-gallery-grid"/);
+const noPrices = html => assert.doesNotMatch(html, /(?:249|299|349|399|449|499|549|599)\s*(?:€|&#8364;|Euro)|[?&](?:amp;)?paket=|data-package-price-label|name="(?:packageId|wizardPackage)"/);
+noPrices(demo); noPrices(prices);
 assert.equal((demo.match(/aria-label="(?:Fotobox|Fotospiegel) auswählen"/g) ?? []).length, 2);
-assert.doesNotMatch(wizard, /Magazinbox|magazinbox/);
-assert.doesNotMatch(prices, /Magazinbox|magazinbox/);
 await assert.rejects(readFile(path.join(root, 'produkte/magazinbox/index.html'), 'utf8'), { code: 'ENOENT' });
-
 for (const slug of ['fotobox', 'fotospiegel']) {
-  assert.ok(demo.includes(`${base}produkte/${slug}/`), `product link escaped preview base: ${slug}`);
-  assert.ok(demo.includes(`${base}demo/konfigurator/?produkt=${slug}`), `homepage card escaped preview base or omitted product: ${slug}`);
-  const product = await readFile(path.join(root, `produkte/${slug}/index.html`), 'utf8');
-  const expectedWizard = `${base}demo/konfigurator/?produkt=${slug}`;
-  assert.ok(product.includes(expectedWizard), `product CTA must preselect the product with preview base: ${slug}`);
-  for (const item of approvedWizardPackages.filter((item) => item.offerId === slug)) {
-    assert.ok(product.includes(expectedWizard + '&amp;paket=' + item.id),
-      `product package CTA must preselect exact offer+package: ${item.id}`);
-  }
+  assert.ok(demo.includes(base + 'produkte/' + slug + '/'));
+  const expected = base + 'anfrage/?produkt=' + slug;
+  assert.ok(demo.includes(expected));
+  const product = await readFile(path.join(root, 'produkte/' + slug + '/index.html'), 'utf8');
+  assert.ok(product.includes(expected));
+  noPrices(product);
   assert.match(product, /noindex,nofollow/);
 }
 

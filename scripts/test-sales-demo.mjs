@@ -163,88 +163,52 @@ try {
   assert.match(demoText, /Momente. Stilvoll inszeniert./);
   assert.match(demoText, /Fotobox/);
   assert.match(demoText, /Fotospiegel/);
-  assert.doesNotMatch(demoHtml, /Magazinbox|magazinbox|memora-future|Eventdekoration|Gastgeschenke|Papeterie/);
+  assert.match(demoText, /Magazinbox/);
+  assert.match(demoText, /Demnächst verfügbar/);
+  assert.match(demoText, /derzeit noch nicht anfragbar/);
+  assert.doesNotMatch(demoHtml, /memora-future|Eventdekoration|Gastgeschenke|Papeterie|Vorschau Kundenbereich/);
   assert.match(demoText, /Warum MEMORA EVENT/);
-  assert.match(demoText, /Pakete/);
-  assert.match(demoText, /Galerie/);
+  assert.match(demoText, /Individuelles Angebot/);
   assert.match(demoText, /So funktioniert/);
-  assert.match(demoText, /Deine Erinnerungen/);
-  assert.match(demoText, /persönlich(?:er|en) Link oder Code/);
-  assert.match(demoText, /WhatsApp/);
-  assert.match(demoText, /Auswahl zusammenstellen/);
-  assert.match(demoText, /Dein Erlebnis zusammenstellen/);
-  assert.match(demoText, /ohne Anfrageversand/);
-  assert.match(demoText, /Bitte keine Kontaktdaten eintragen/);
-  assert.match(demoText, /Eine Auswahl ist keine Buchung/);
-  assert.doesNotMatch(demoText, /Zukunftsidee|nicht verfügbar|nicht beauftragt/i);
+  assert.match(demoText, /Unverbindlich anfragen/);
+  assert.match(demoText, /Eine Anfrage ist keine Buchung/);
   assert.doesNotMatch(demoText, /Lorem ipsum|TODO|example\.invalid/i);
   assert.doesNotMatch(demoText, /Customer Journey|Datenstruktur|Layoutumbau|Business-Nummer noch offen|Private Formular-Preview|Bestandteil des Zielbilds|Die Website ist so aufgebaut/i);
-  const offerDetails = descendants(demo, (node) => node.nodeName === 'details' && hasClass(node, 'demo-offer-details'));
-  assert.equal(offerDetails.length, 2, 'each offer needs a real expandable Mehr-erfahren disclosure');
+  const offerDetails = descendants(demo, node => node.nodeName === 'details' && hasClass(node, 'demo-offer-details'));
+  assert.equal(offerDetails.length, 2);
   for (const detail of offerDetails) assert.match(textContent(detail), /Mehr erfahren/);
-  const inquiryChoices = elements(demo, 'a').filter((node) => hasAttr(node, 'data-demo-offer-choice'));
-  assert.equal(inquiryChoices.length, 0, 'disabled Stage-1 inquiry must not expose product-preselection behavior');
-  assert.doesNotMatch(demoHtml, /mailto:|tel:/i);
-  assert.doesNotMatch(demoHtml, /wa\.me\//i, 'WhatsApp must stay unlinked until a real business number is configured');
-  const approvedPackages = JSON.parse(readFileSync(join(repo, 'src/content/packages.json'), 'utf8'));
+  assert.doesNotMatch(demoHtml, /tel:|wa\.me\//i);
+  assert.match(demoHtml, /mailto:Memoraevents@outlook\.com/i);
+  assert.match(demoHtml, /https:\/\/www\.instagram\.com\/memoraevents\.de\//);
+  const noPrices = html => assert.doesNotMatch(html, /(?:249|299|349|399|449|499|549|599)\s*(?:€|&#8364;|Euro)|[?&](?:amp;)?paket=|data-package-price-label|name="(?:packageId|wizardPackage)"/);
+  noPrices(demoHtml);
   const mainOffers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id));
   for (const offer of mainOffers) {
-    const card = descendants(demo, (node) => attr(node, 'id') === 'angebot-' + offer.slug)[0];
-    assert.ok(card, 'missing product card: ' + offer.slug);
-    const selected = '/demo/konfigurator/?produkt=' + encodeURIComponent(offer.id);
-    const direct = elements(card, 'a').filter((node) => attr(node, 'href') === selected);
-    assert.equal(direct.length, 1, offer.slug + ': product card must lead directly to preselected preview wizard');
-    assert.match(textContent(direct[0]), /Auswahl zusammenstellen/);
+    const card = descendants(demo, node => attr(node, 'id') === 'angebot-' + offer.slug)[0];
+    assert.ok(card);
+    const direct = elements(card, 'a').filter(node => attr(node, 'href') === '/anfrage/?produkt=' + offer.id);
+    assert.equal(direct.length, 1);
+    assert.match(textContent(direct[0]), /Unverbindlich anfragen/);
     assert.equal(attr(direct[0], 'aria-label'), offer.title + ' auswählen');
   }
-  const heroActions = descendants(demo, (node) => hasClass(node, 'hero-actions'))[0];
-  assert.ok(elements(heroActions, 'a').some((node) => attr(node, 'href') === '/demo/konfigurator/'), 'homepage hero must lead to functional wizard');
-  const navCta = descendants(demo, (node) => hasClass(node, 'nav-cta'))[0];
-  assert.equal(attr(navCta, 'href'), '/demo/konfigurator/', 'primary navigation must not lead to the disabled inquiry form');
-  assert.doesNotMatch(demoText, /Die konkreten Paketvarianten werden nach Freigabe/, 'FAQ must reflect existing public packages');
-  assert.match(demoText, /Die Fotobox- und Fotospiegelpakete mit Preisen und Druckumfängen/);
-  const draftPricePage = parse(readFileSync(join(outDir, 'preise/index.html'), 'utf8'));
-  const draftPriceHead = elements(draftPricePage, 'head')[0];
-  assert.ok(elements(draftPriceHead, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'), 'draft price page must stay noindex');
-  assert.equal(elements(draftPriceHead, 'link').some((node) => attr(node, 'rel') === 'canonical'), false, 'draft price page must not publish a canonical');
-  const pricePageText = textContent(draftPricePage);
-  for (const item of approvedPackages) assert.ok(pricePageText.includes(item.priceLabel.replace(' / Event', '')), `missing approved package price ${item.id}`);
-  assert.match(demoHtml, /href="\/preise\/"/);
-
-  // T069: choice preview is truly side-effect-free until inquiry production approval.
-  const configuratorHtml = readFileSync(join(outDir, 'demo', 'konfigurator', 'index.html'), 'utf8');
-  const configurator = parse(configuratorHtml);
-  assert.match(configuratorHtml, /noindex,nofollow/);
-  assert.match(configuratorHtml, /form-action 'none'/);
-  assert.equal(elements(configurator, 'form').length, 0, 'preview must not collect or submit personal data');
-  assert.equal(elements(configurator, 'section').filter((node) => hasAttr(node, 'data-wizard-step')).length, 4);
-  assert.equal(elements(configurator, 'input').filter((node) => ['name','email','phone','message'].includes(attr(node, 'name'))).length, 0);
-  const wizardPackages = elements(configurator, 'input').filter((node) => attr(node, 'name') === 'wizardPackage' && attr(node, 'value'));
-  assert.equal(wizardPackages.length, approvedPackages.length);
-  for (const item of approvedPackages) {
-    assert.ok(wizardPackages.some((node) =>
-      attr(node, 'value') === item.id &&
-      attr(node, 'data-offer-id') === item.offerId &&
-      attr(node, 'data-package-price-label') === item.priceLabel
-    ), 'configurator package must retain approved price and offer binding: ' + item.id);
-    const expected = '/demo/konfigurator/?produkt=' + item.offerId + '&paket=' + item.id;
-    const priceOverview = parse(readFileSync(join(outDir, 'preise', 'index.html'), 'utf8'));
-    assert.ok(elements(priceOverview, 'a').some((node) => attr(node, 'href') === expected), 'price overview must preselect exact package: ' + item.id);
+  assert.ok(elements(descendants(demo, node => hasClass(node, 'hero-actions'))[0], 'a').some(node => attr(node,'href') === '/anfrage/'));
+  assert.equal(attr(descendants(demo, node => hasClass(node,'nav-cta'))[0], 'href'), '/anfrage/');
+  const priceHtml = readFileSync(join(outDir, 'preise/index.html'), 'utf8');
+  noPrices(priceHtml);
+  assert.match(priceHtml, /noindex,nofollow/);
+  assert.ok(elements(parse(priceHtml), 'a').some(node => attr(node,'href') === '/anfrage/'));
+  for (const route of ['demo/konfigurator/index.html', 'anfrage/index.html']) {
+    const requestHtml = readFileSync(join(outDir, route), 'utf8');
+    noPrices(requestHtml);
+    const request = parse(requestHtml);
+    assert.match(requestHtml, /noindex,nofollow/);
+    assert.match(requestHtml, /form-action 'none'/);
+    assert.equal(elements(request,'form').length,0);
+    assert.equal(descendants(request,node => ['name','email','phone','message','packageId'].includes(attr(node,'name'))).length,0);
+    assert.equal(elements(request,'button').filter(node => attr(node,'type') === 'submit').length,0);
+    const select = descendants(request,node => attr(node,'name') === 'offerId')[0];
+    assert.deepEqual(elements(select,'option').map(node => attr(node,'value')).filter(Boolean), ['fotobox','fotospiegel']);
   }
-  assert.match(configuratorHtml, /Die Anfrageübermittlung ist bis zur Freigabe/);
-  const copyAction = elements(configurator, 'button').filter((node) => hasAttr(node, 'data-wizard-copy'));
-  assert.equal(copyAction.length, 1, 'preview must provide a copyable selection after four steps');
-  assert.equal(hasAttr(copyAction[0], 'disabled'), false, 'copying is enabled without activating submission');
-  assert.match(textContent(copyAction[0]), /Auswahl kopieren/);
-  assert.equal(elements(configurator, 'button').filter((node) => attr(node, 'type') === 'submit').length, 0, 'draft must never expose a submit control');
-  const copyFallback = descendants(configurator, (node) => hasAttr(node, 'data-wizard-copy-fallback'))[0];
-  assert.ok(copyFallback && hasAttr(copyFallback, 'hidden'), 'manual copy fallback must initially be hidden');
-  const fallbackInput = descendants(copyFallback, (node) => node.nodeName === 'textarea')[0];
-  assert.ok(fallbackInput && hasAttr(fallbackInput, 'readonly') && !hasAttr(fallbackInput, 'name'), 'fallback is local read-only text, not a form field');
-  const configuratorClient = readFileSync(join(repo, 'src/scripts/configurator-preview.ts'), 'utf8');
-  assert.match(configuratorClient, /navigator\.clipboard\.writeText/, 'clipboard must be used only on explicit user action');
-  assert.doesNotMatch(configuratorClient, /fetch\s*\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|FormData/, 'selection preview must never transmit or persist inputs');
-
 
   const images = elements(demo, 'img');
   assert.equal(images.length, 4, 'three logos and one event photo; products use decorative SVG illustrations');
@@ -293,11 +257,11 @@ try {
   assert.match(demoText, /Eventaufnahme/);
   assert.doesNotMatch(demoText, /Kein Logo wird mehr als vermeintliches Eventfoto eingesetzt/);
 
-  for (const id of ['angebote', 'pakete', 'galerie', 'ablauf', 'kundenbereich', 'anfrage', 'kontakt']) {
+  for (const id of ['angebote', 'leistungen', 'galerie', 'ablauf', 'anfrage', 'kontakt']) {
     assert.ok(descendants(demo, (node) => attr(node, 'id') === id)[0], `missing customer-requested section #${id}`);
   }
 
-  const directOfferHrefs = new Set(mainOffers.map((offer) => '/demo/konfigurator/?produkt=' + encodeURIComponent(offer.id)));
+  const directOfferHrefs = new Set(mainOffers.map((offer) => '/anfrage/?produkt=' + encodeURIComponent(offer.id)));
   for (const link of elements(demo, 'a')) {
     const href = attr(link, 'href');
     assert.ok(href, 'every demo link must have a destination');
@@ -308,7 +272,7 @@ try {
       );
     } else {
       assert.ok(
-        ['/preise/', '/demo/', '/demo/konfigurator/', '/impressum/', '/datenschutz/', '/produkte/fotobox/', '/produkte/fotospiegel/'].includes(href) || directOfferHrefs.has(href),
+        ['/demo/', '/anfrage/', '/impressum/', '/datenschutz/', '/produkte/fotobox/', '/produkte/fotospiegel/', 'mailto:Memoraevents@outlook.com', 'https://www.instagram.com/memoraevents.de/'].includes(href) || directOfferHrefs.has(href),
         `unexpected external or dead demo link ${href}`,
       );
     }
@@ -319,7 +283,7 @@ try {
   const offers = JSON.parse(readFileSync(join(repo, 'src/content/offers.json'), 'utf8')).filter(({ id }) => ['fotobox', 'fotospiegel'].includes(id));
   for (const offer of offers) {
     const productHtml = readFileSync(join(outDir, 'produkte', offer.slug, 'index.html'), 'utf8');
-    assert.doesNotMatch(productHtml, /Magazinbox|magazinbox/);
+    noPrices(productHtml);
     const product = parse(productHtml);
     const productText = textContent(elements(product, 'main')[0]);
     assert.equal(elements(product, 'h1').length, 1);
@@ -328,18 +292,13 @@ try {
     for (const highlight of offer.highlights) assert.ok(productText.includes(highlight));
     assert.equal(elements(product, 'form').length, 0, 'product pages must not bypass disabled inquiry');
     assert.doesNotMatch(productHtml, /melody-fotobox|maps\.app\.goo\.gl|tel:|mailto:/i);
-    const heroWizardUrl = '/demo/konfigurator/?produkt=' + offer.id;
+    const heroWizardUrl = '/anfrage/?produkt=' + offer.id;
     assert.equal(
       elements(product, 'a').filter((node) => attr(node, 'href') === heroWizardUrl).length,
-      2,
-      `${offer.slug}: hero and footer CTA must preselect this product in the sendefrei wizard`,
+      3,
+      `${offer.slug}: product CTAs must preselect this product`,
     );
-    for (const item of approvedPackages.filter((item) => item.offerId === offer.id)) {
-      assert.ok(
-        elements(product, 'a').some((node) => attr(node, 'href') === heroWizardUrl + '&paket=' + item.id),
-        `${offer.slug}: package card must preselect its exact package ${item.id}`,
-      );
-    }
+
   }
 
   const previewCard = descendants(demo, (node) => hasAttr(node, 'data-demo-inquiry-disabled'))[0];
@@ -349,12 +308,11 @@ try {
   assert.equal(descendants(previewCard, (node) => ['input', 'select', 'textarea', 'button'].includes(node.nodeName)).length, 0);
   assert.equal(hasAttr(previewCard, 'data-inquiry-form'), false);
   assert.ok(
-    elements(previewCard, 'a').some((node) => attr(node, 'href') === '/demo/konfigurator/'
-      && /Auswahl zusammenstellen/.test(textContent(node))),
+    elements(previewCard, 'a').some((node) => attr(node, 'href') === '/anfrage/'
+      && /Anfrage ansehen/.test(textContent(node))),
     'draft preview must offer the working sendefrei wizard',
   );
-  assert.match(textContent(previewCard), /ohne Anfrageversand/);
-  assert.match(textContent(previewCard), /Bitte keine Kontaktdaten eintragen/);
+  assert.match(textContent(previewCard), /übermittelt noch keine Kontaktdaten/);
   assert.doesNotMatch(demoHtml, /data-api-url=|data-turnstile-site-key=|name="email"|name="phone"|type="submit"/);
 
   const demoScripts = elements(demo, 'script').filter((node) => attr(node, 'src'));
@@ -364,7 +322,7 @@ try {
   assert.doesNotMatch(navigationSource, /fetch\s*\(|XMLHttpRequest|sendBeacon|inquiry|submit|FormData/i, 'navigation must not send inquiries or network requests');
   assert.doesNotMatch(demoHtml, /demo-inquiry\.js/);
 
-  assert.ok(descendants(production, (node) => hasAttr(node, 'data-inquiry-form'))[0]);
+  assert.equal(elements(production, 'form').length, 0, 'draft production-root build must remain send-free');
   assert.equal(productionHtml.includes('data-demo-inquiry-form'), false);
   assert.equal(demoHtml.includes('data-demo-inquiry-form'), false);
   assert.equal(demoHtml.includes('data-inquiry-form'), false);

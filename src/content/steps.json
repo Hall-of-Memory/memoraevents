@@ -3,7 +3,7 @@
     "id": "erlebnis-waehlen",
     "number": "01",
     "title": "Erlebnis wählen",
-    "text": "Fotobox oder Fotospiegel und ein passendes Paket auswählen.",
+    "text": "Fotobox oder Fotospiegel auswählen.",
     "sortOrder": 10,
     "source": "internal-draft"
   },
@@ -11,7 +11,7 @@
     "id": "anfrage-senden",
     "number": "02",
     "title": "Anfrage senden",
-    "text": "Datum, Ort, Veranstaltungsart, Produkt, Paket und Kontaktdaten übermitteln.",
+    "text": "Datum, Ort, Veranstaltungsart, Produkt und Kontaktdaten übermitteln.",
     "sortOrder": 20,
     "source": "internal-draft"
   },
@@ -19,15 +19,15 @@
     "id": "details-abstimmen",
     "number": "03",
     "title": "Details abstimmen",
-    "text": "Der konkrete Leistungsrahmen wird persönlich für den Anlass abgestimmt.",
+    "text": "Wir erstellen dir ein individuelles Angebot und stimmen die Details persönlich ab.",
     "sortOrder": 30,
     "source": "internal-draft"
   },
   {
     "id": "erinnerungen-wiedersehen",
     "number": "04",
-    "title": "Erinnerungen wiedersehen",
-    "text": "Der persönliche Zugang zu Eventfotos ist geplant und wird erst nach Freigabe eingerichtet.",
+    "title": "Dein Event genießen",
+    "text": "Nach einer persönlichen Vereinbarung gestalten wir deinen Fotomoment.",
     "sortOrder": 40,
     "source": "internal-draft"
   }
