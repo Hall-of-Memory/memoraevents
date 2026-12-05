@@ -61,7 +61,7 @@ assert.match(protectedSourceText, /DemoExperience/);
 assert.match(protectedSourceText, /mode="production"/);
 assert.match(previewSource, /DemoExperience/);
 assert.doesNotMatch(previewSource, /mode="production"/);
-assert.equal(sha256(protectedRedirects), '499770ec7cfc9339f8380facbf516386a660cf4c2e64c2021d4cc8270a79f7b5');
+assert.deepEqual(protectedRedirects.toString('utf8').split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#')), [], 'canonical production root must not be redirected');
 
 try {
   const productionIndexBefore = readFileSync(join(source, 'index.html'));

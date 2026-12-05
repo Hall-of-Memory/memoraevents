@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MemoraHeader from './landing/MemoraHeader.astro';
 import InquiryEventFields from './InquiryEventFields.astro';
-import { demoOffers, demoSite } from '../data/demo';
+import { demoOffers } from '../data/demo';
 import { inquiryLimits } from '../lib/inquiry';
 import { resolveInquiryRelease } from '../lib/inquiry-release';
 import '../styles/demo.css';
@@ -11,7 +11,7 @@ import '../styles/inquiry-production.css';
 interface Props { mode?: 'preview' | 'production'; }
 const { mode = 'preview' } = Astro.props;
 const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
-const home = demoSite.launchStatus === 'production' ? assetBase : assetBase + 'demo/';
+const home = assetBase;
 const { config: inquiryConfig, active: isProduction, seo } = resolveInquiryRelease({
   productionMode: mode === 'production',
   apiUrl: import.meta.env.PUBLIC_INQUIRY_API_URL,

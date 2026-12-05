@@ -1,10 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import MemoraHeader from '../components/landing/MemoraHeader.astro';
-import { demoSite } from '../data/demo';
 import '../styles/demo.css';
 const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
-const home = demoSite.launchStatus === 'production' ? assetBase : assetBase + 'demo/';
+const home = assetBase;
 const inquiryHref = assetBase + 'anfrage/';
 ---
 <BaseLayout title="Individuelles Angebot – MEMORA EVENT" description="Für dein Event erstellen wir dir ein individuelles Angebot." noIndex={true} bodyClass="demo-page" formActionSource="'none'">

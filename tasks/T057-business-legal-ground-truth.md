@@ -24,9 +24,9 @@ T057 ist **kein vollständiges V1-Launchregister**. Insbesondere T010 und `src/r
 ## Bestätigte V1-Grenze
 
 - V1 bleibt **inquiry-only**: Eine Website-Anfrage ist keine Reservierung, keine Buchung und keine Zahlungszusage.
-- Der bestehende Pfad Browser → Worker → Validierung/Turnstile → D1 → Outbox → Betreiberbenachrichtigung bleibt die technische Basis.
+- Der bestehende Pfad Browser → Worker → Validierung/Turnstile → D1 → Outbox bleibt die technische Basis; seit PR #154 zwei getrennte Benachrichtigungsarten.
 - D1 bleibt für Anfragen die fachliche Wahrheit; E-Mail ist nur Benachrichtigung.
-- Es gibt in V1 keine automatische Kundenmail, solange sie nicht ausdrücklich fachlich beschlossen wird.
+- Die automatische unverbindliche Kunden-Eingangsbestätigung ist seit der V1-Entscheidung vom 05.12. ausdrücklich beschlossen, lokal getestet (PR #154), aber noch nicht produktiv aktiviert.
 - Der öffentliche Build erhält keine prophylaktische Analyse-, Marketing-, Social-Embed- oder Consent-Schicht.
 - Git + Codex bleibt der bevorzugte Basispfad für klassische öffentliche Inhalte, solange reale Benutzung keine Bedienlücke belegt.
 - Der private Event-Fotobereich bleibt ein getrenntes Produktziel in T025 und wird nicht stillschweigend Teil des Inquiry-V1-Livegangs.
@@ -44,7 +44,7 @@ Die folgenden Punkte sind echte externe Inputs. Solange sie fehlen, bleiben die 
    - Register-/Steuer-/USt.-Angaben nur, soweit tatsächlich einschlägig und belegt
 
 2. **Produktive Kontakt- und Betriebsziele**
-   - Betreiber-Zieladresse für Benachrichtigungen
+   - vorgegebene Betreiber-Zieladresse `Memoraevents@outlook.com`: tatsächliche Verifikation und Postfacheingang offen
    - freigegebene Absender-/Reply-to-Regel
    - berechtigte Adminidentitäten
 
@@ -79,7 +79,7 @@ Diese Punkte sind wichtig, werden aber nicht in diese Lane hineinerfunden:
 - private Eventgalerie einschließlich Upload, Downloadrechten, Widerruf, Aufbewahrung und Bildrechtsfragen → T025;
 - n8n, Cloudflare Workflows oder andere Orchestrierungsplattformen → nur bei später belegtem Automationsbedarf;
 - vollumfängliche AGB → erst nach bestätigten realen Vertrags- und Betriebsregeln;
-- freigegebene öffentliche Medien, Pakete, Preise und finale Produkttexte → T010 und `src/release/production-approvals.json`.
+- verbleibende öffentliche Medien und finale Produkttexte (keine öffentlichen Pakete/Preise in Launch-V1) → T010 und `src/release/production-approvals.json`.
 
 ## Arbeitsjournal — 2026-09-14
 

@@ -330,6 +330,9 @@ try {
   assert.equal(demoHtml.includes('data-demo-inquiry-form'), false);
   assert.equal(demoHtml.includes('data-inquiry-form'), false);
 
+  assert.equal(elements(production, 'form').length, 0, 'draft canonical root must remain send-free');
+  assert.match(productionHtml, /Anfragefunktion befindet sich in der Vorschau/);
+  assert.doesNotMatch(productionHtml, /Private Designpreview/);
   const productionStructured = elements(elements(production, 'head')[0], 'script').filter(
     (node) => attr(node, 'type') === 'application/ld+json',
   );

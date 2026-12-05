@@ -12,6 +12,7 @@ import {
   demoSteps,
 } from '../data/demo';
 import { buildStructuredData, resolveSeoState } from '../lib/seo';
+import { resolveInquiryRelease } from '../lib/inquiry-release';
 import '../styles/demo.css';
 
 type FrameVariant = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
@@ -23,6 +24,13 @@ interface Props {
 
 const { frameVariant, mode = 'preview' } = Astro.props;
 const isPreview = mode === 'preview';
+const { active: inquiryActive } = resolveInquiryRelease({
+  productionMode: !isPreview,
+  apiUrl: import.meta.env.PUBLIC_INQUIRY_API_URL,
+  siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
+  development: import.meta.env.DEV,
+  publicSiteUrl: Astro.site?.href,
+});
 const pageTitle = `${demoSite.name} — Fotobox, Fotospiegel & Event-Erlebnisse`;
 const description = demoSite.description;
 const seo = resolveSeoState(Astro.site?.href, demoSite.launchStatus, Astro.url.pathname);
@@ -251,10 +259,10 @@ const isPortraitAssetFrame = frameVariant === 10;
       {wizardHref}
       {productWhatsAppHref}
     />
-    <LandingInquiry isPreview={isPreview || demoSite.launchStatus !== "production"} {wizardHref} />
+    <LandingInquiry isPreview={!inquiryActive} {wizardHref} />
     <LandingFaqContact
       faqs={demoFaqs}
-      {isPreview}
+      isPreview={!inquiryActive}
       {wizardHref}
       {whatsappHref}
       {contactLogoSrc}

@@ -83,8 +83,8 @@ const domState = '(() => ({robots:document.querySelector("meta[name=robots]")?.c
 
 async function run() {
   const root = await fetch(site.origin + '/', { redirect: 'manual' });
-  assert.equal(root.status, 302, 'Stage-1 root redirect changed');
-  assert.equal(root.headers.get('location'), '/demo/');
+  assert.equal(root.status, 200, 'canonical public root must respond directly');
+  assert.equal(root.headers.get('location'), null, 'QR root must not redirect to demo');
   let browser;
   let cdp;
   const checks = [];
@@ -115,14 +115,19 @@ async function run() {
       await cdp.send('Emulation.setDeviceMetricsOverride', {
         width, height: width === 390 ? 844 : 1000, deviceScaleFactor: 1, mobile: false,
       }, sessionId);
-      for (const path of ['/demo/', '/demo/konfigurator/', '/anfrage/']) {
+      for (const path of ['/', '/demo/', '/demo/konfigurator/', '/anfrage/']) {
         await navigate(cdp, sessionId, path);
         const state = await evaluate(cdp, sessionId, domState);
         stageOneSafe(state, path, width);
+        if (path === '/') {
+          assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll(".demo-preview-bar").length'), 0);
+          assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll("[data-demo-inquiry-disabled]").length'), 1);
+          assert.match(await evaluate(cdp, sessionId, 'document.querySelector(".demo-contact-card").innerText'), /Anfragefunktion befindet sich in der Vorschau/);
+        }
         checks.push(width + ' ' + path + ' sendefrei');
       }
       for (const offer of ['fotobox', 'fotospiegel']) {
-        await navigate(cdp, sessionId, '/demo/');
+        await navigate(cdp, sessionId, '/');
         const clicked = await evaluate(cdp, sessionId, '(() => {'
           + 'const a=document.querySelector("#angebot-' + offer + ' .hom-product-actions a");'
           + 'if(!a)return false;a.click();return true;})()');
@@ -150,7 +155,7 @@ async function run() {
         stageOneSafe(await evaluate(cdp, sessionId, domState), '/anfrage/', width);
         checks.push(width + ' ' + offer + ' clicked and preselected');
       }
-      for (const path of ['/demo/','/preise/','/produkte/fotobox/','/produkte/fotospiegel/','/demo/konfigurator/?produkt=fotobox&paket=fotobox-classic','/anfrage/?produkt=magazinbox']) {
+      for (const path of ['/','/demo/','/preise/','/produkte/fotobox/','/produkte/fotospiegel/','/demo/konfigurator/?produkt=fotobox&paket=fotobox-classic','/anfrage/?produkt=magazinbox']) {
         await navigate(cdp,sessionId,path);
         const state=await evaluate(cdp,sessionId,'(()=>({price:/[0-9]+\\s*€/.test(document.body.innerText),packageFields:document.querySelectorAll("[name=packageId],[name=wizardPackage],[data-package-price-label]").length,packageLinks:[...document.querySelectorAll("a")].filter(a=>(a.getAttribute("href")||"").includes("paket=")).length,offer:document.querySelector("select[name=offerId]")?.value}))()');
         assert.equal(state.price,false,path+' leaked archived price');

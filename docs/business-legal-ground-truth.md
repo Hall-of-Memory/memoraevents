@@ -1,13 +1,13 @@
 # MEMORA EVENT — Business + Legal Ground Truth
 
-Stand: 2026-09-14
+Stand: 2026-12-05 (V1-Entscheidung und technische Mail-V1 aktualisiert)
 
 Aktuelle öffentliche Marke: MEMORA EVENT seit T064. Das Dokument enthält historische Betreiber-/Freigabefakten; alte Identitäten darin sind keine aktuelle Branding-Vorgabe.
 Status: Working Ground Truth für T057 (`blocked_external`)
 
 Dieses Dokument ist die kanonische fachliche Eingabe für die noch offenen **V1-Legal-/Privacy-/Inquiry-Gates**. Es ersetzt keine finale Rechtsprüfung und erfindet keine unbekannten Betreiber-, Vertrags- oder Retentiondaten.
 
-Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/production-approvals.json` bleiben autoritativ für öffentliche Medien, Pakete/Preise und Produktinhalte; T009/T045 führen Domain-/Deploymentgrenzen. Aktuell sind `publicMedia` und `productContent` in `production-approvals.json` weiterhin nicht freigegeben.
+Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/production-approvals.json` bleiben autoritativ für öffentliche Medien, Pakete/Preise und Produktinhalte; T009/T045 führen Domain-/Deploymentgrenzen. Die beiden Produktfotos sind separat freigegeben und öffentlich geprüft (PR #153); globale `publicMedia` und `productContent` in `production-approvals.json` bleiben unverändert false.
 
 ## Statusklassen
 
@@ -20,9 +20,9 @@ Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/producti
 | Thema | Status | Ground Truth | Evidenz / Folge |
 |---|---|---|---|
 | V1-Vertragsgrenze | confirmed | Website-Anfrage ist unverbindlich und erzeugt weder Reservierung noch Buchung noch Zahlung. | `docs/inquiry-contract.md`, `docs/customer-requirements.md` |
-| Anfragepfad | confirmed | Browser → Cloudflare Worker → Validierung/Turnstile → D1 → Outbox → Betreiberbenachrichtigung. | `docs/inquiry-contract.md`, `docs/privacy-data-flow.md` |
+| Anfragepfad | confirmed | Browser → Cloudflare Worker → Validierung/Turnstile → D1 → zwei Outbox-Aufträge für Betreiber und Interessenten. | `docs/inquiry-contract.md`, `docs/privacy-data-flow.md` |
 | Fachliche Anfragewahrheit | confirmed | D1 ist fachliche Wahrheit; E-Mail ist nur Benachrichtigung. | `docs/privacy-data-flow.md` |
-| Kundenmail | confirmed | V1 sendet keine automatische E-Mail an die anfragende Person. | `docs/privacy-data-flow.md` |
+| Kundenmail | confirmed | Seit 05.12. ausdrücklich gewünscht: automatische unverbindliche Eingangsbestätigung mit festem Text. Technisch in PR #154 umgesetzt und lokal geprüft; echte Zustellung offen. | `docs/privacy-data-flow.md` |
 | Adminzugriff | confirmed | Kontakt-/Detaildaten liegen hinter Cloudflare-Access-geschütztem Adminpfad; Listenansicht ist datensparsam. | T049 |
 | Tracker/Marketing | confirmed | Aktueller öffentlicher Build enthält keine Analyse-, Marketing- oder Social-Embed-Integration. | T008/T027 |
 | Turnstile | confirmed | Turnstile gehört ausschließlich zum Anfragepfad und wird nicht als Fachdaten gespeichert. | T008/T027, `docs/privacy-data-flow.md` |
@@ -33,7 +33,7 @@ Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/producti
 
 ## 2. Entscheidungsbogen für Legal/Privacy/Inquiry
 
-Nur die folgenden Punkte sind die noch offenen **fachlichen Blocker innerhalb dieser Lane**. Weitere V1-Launchblocker – insbesondere freigegebene öffentliche Medien und Produktinhalte – bleiben in T010 und den bestehenden Release-Approvals. Nicht zutreffende Felder werden ausdrücklich als `nicht einschlägig` dokumentiert statt geraten.
+Nur die folgenden Punkte sind die noch offenen **fachlichen Blocker innerhalb dieser Lane**. Weitere V1-Launchblocker – insbesondere verbleibende Medien- und Produktinhaltsfreigaben – bleiben in T010 und den bestehenden Release-Approvals. Nicht zutreffende Felder werden ausdrücklich als `nicht einschlägig` dokumentiert statt geraten.
 
 ### D1 — Betreiberidentität
 
@@ -42,10 +42,10 @@ Status: `decision-required`
 Benötigt:
 
 - vollständiger Name bzw. Unternehmensbezeichnung;
-- Rechtsform, falls vorhanden;
+- vorgesehene Rechtsform Einzelunternehmen und Kleinunternehmerregelung vom Betreiber genannt, tatsächliche Gewerbeanmeldung und vollständige rechtliche Betreiberidentität noch nicht belegt;
 - ladungsfähige Anschrift;
 - vertretungsberechtigte Person, soweit einschlägig;
-- öffentliche E-Mail-/Kontaktangaben;
+- öffentliche Kontaktangaben: geschäftliche E-Mail `Memoraevents@outlook.com` und Instagram `@memoraevents.de` bestätigt; Telefonnummer/WhatsApp noch nicht vorhanden und kein eigenständiger technischer Launchblocker;
 - Registerangaben nur, soweit tatsächlich vorhanden/einschlägig;
 - USt-IdNr./W-IdNr./sonstige Pflichtangaben nur, soweit tatsächlich vorhanden/einschlägig.
 
@@ -59,8 +59,8 @@ Status: `decision-required`
 
 Benötigt:
 
-- Betreiber-Zieladresse für neue Anfragehinweise;
-- freigegebene Absender-/Reply-to-Regel;
+- Betreiber-Zieladresse `Memoraevents@outlook.com` vorgegeben; Provider-Verifikation und echter Empfang noch ausstehend;
+- verifizierte Absenderadresse und tatsächliche Reply-To-Bindung (vorgesehen: Betreiberpostfach);
 - berechtigte Adminidentitäten für Cloudflare Access;
 - Festlegung, welche dieser Angaben öffentlich sichtbar sein dürfen.
 
@@ -109,7 +109,7 @@ Für jeden real eingesetzten Dienst festhalten:
 | Cloudflare D1 | noch zu bestätigen | ja, sobald Inquiry live | fachliche Speicherung | Anfragefelder/Status | Repo technisch belegt, Produktivbindung offen |
 | Cloudflare Turnstile | noch zu bestätigen | technischer Prüfdienst | Missbrauchsschutz | kurzlebiger Prüf-/Transportkontext | Produktiv-Key/Hostname offen |
 | Cloudflare Access | noch zu bestätigen | Adminidentität/Zugriff | Adminschutz | Auth-/Zugriffskontext | Produktiv-App/Identitäten offen |
-| E-Mail-/Notification-Dienst | offen | minimierte Betreiberbenachrichtigung | Betreiberhinweis | Anfrage-ID, Angebot, Wunschdatum nach aktuellem Vertrag | konkreter Anbieter/Ziel offen |
+| E-Mail-/Notification-Dienst | offen | minimierte Betreiberbenachrichtigung und Kunden-Eingangsbestätigung | beide getrennten Transaktionsmails | Anfrage-ID/Angebot/Wunschdatum an Betreiber; Kundenadresse nur zum Versand des festen Textes | PR #154 lokal; Cloudflare-Kontoauthentifizierung, Tarif, Sender und Postfacheingänge offen |
 
 Preview-/Entwicklungssysteme wie GitHub Pages oder Vercel gelten **nicht automatisch** als Teil des produktiven personenbezogenen Inquiry-Pfads. Falls dort später echte Anfragedaten verarbeitet werden, muss diese Tabelle vor Aktivierung entsprechend erweitert werden.
 

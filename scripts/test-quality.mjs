@@ -344,8 +344,8 @@ try {
     .filter((line) => line && !line.startsWith('#'));
   assert.deepEqual(
     redirectRules,
-    ['/ /demo/ 302'],
-    'quality build must contain only the reviewed domain-root redirect',
+    [],
+    'canonical homepage must be delivered directly, without redirect rules',
   );
   console.log(`quality-baseline-ok html=${Buffer.byteLength(html)} css=${cssBytes} js=${jsBytes} gzip=${transferBytes}`);
 } finally {
