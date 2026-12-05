@@ -152,8 +152,8 @@ Erst nach Entblockung von T008/T010/T011:
 |---|---|---|
 | D1-Binding | `DB` | autoritative Anfragen und Benachrichtigungs-Outbox |
 | Rate-Limit-Binding | `PUBLIC_ROUTE_LIMITER` | grobes Limit des öffentlichen Endpunkts |
-| Rate-Limit-Binding | `PUBLIC_ACTOR_LIMITER` | Angebot + gehashte normalisierte E-Mail |
-| Email-Binding | `NOTIFY_OWNER` | Betreiberbenachrichtigung |
+| Rate-Limit-Binding | `PUBLIC_ACTOR_LIMITER` | gehashte normalisierte Empfänger-E-Mail, produktübergreifend |
+| Email-Binding | `NOTIFY_OWNER` | Betreiberbenachrichtigung, ausschließlich verifizierte Zieladresse |\n| Email-Binding | `NOTIFY_CUSTOMER` | reine Kunden-Eingangsbestätigung, nur verifizierte Absenderadresse |\n| Cron | `*/5 * * * *` | bis zu 20 noch nicht beanspruchte Outbox-Einträge übernehmen |
 | Secret | `TURNSTILE_SECRET_KEY` | serverseitiger Turnstile-Secret-Key |
 | Variable | `SPIKE_MODE` | exakt `production` |
 | Variable | `ACCESS_TEAM_DOMAIN` | kundeneigene Access-Team-Domain |
@@ -164,7 +164,7 @@ Erst nach Entblockung von T008/T010/T011:
 
 `ACCESS_JWKS_JSON` und `SMOKE_LIMITER` bleiben ausschließlich lokale Testkonfiguration. Die Vorlage `spikes/inquiry-worker/wrangler.production.example.jsonc` darf mit Platzhaltern nie produktiv deployt werden. Die tatsächliche kundengebundene Laufzeitkonfiguration heißt exakt `spikes/inquiry-worker/wrangler.production.jsonc`, ist in `.gitignore` ausgeschlossen und darf weder Secrets noch `REPLACE_WITH_*`-/`example.invalid`-/`local-only`-Werte enthalten.
 
-Die Produktionskonfiguration wird einmalig aus der Beispielvorlage erzeugt und vollständig mit den im Kundenkonto read-backbaren Ressourcenwerten befüllt. Vor jedem produktiven Worker-Dry-Run gilt fail-closed:
+Die private Produktionskonfiguration verwendet die strikte JSON-Teilmenge von JSONC (keine Kommentare oder nachgestellten Kommata). Der Sender muss im Kundenkonto verifiziert und für beide Bindings explizit erlaubt sein, das Betreiber-Binding ausschließlich auf `NOTIFY_TO` begrenzt bleiben. Der Kundenversand erfordert für beliebige Empfänger einen geeigneten Workers-Paid-Tarif oder einen separat autorisierten, getesteten Anbieterwechsel. Keine Tarifänderung ohne Freigabe.\n\nDie Produktionskonfiguration wird einmalig aus der Beispielvorlage erzeugt und vollständig mit den im Kundenkonto read-backbaren Ressourcenwerten befüllt. Vor jedem produktiven Worker-Dry-Run gilt fail-closed:
 
 ```sh
 rg -n 'REPLACE_WITH|example\.invalid|local-only' spikes/inquiry-worker/wrangler.production.jsonc
@@ -232,7 +232,7 @@ Stufe 2 zusätzlich:
 - `__spike`-Routen sind nicht erreichbar;
 - fremder Origin wird abgewiesen;
 - Admin ohne gültigen Access-JWT wird abgewiesen;
-- kontrollierte Testanfrage erzeugt genau die erwartete D1-/Outbox-Wirkung, keine Reservierung und keine automatische Kundenmail;
+- kontrollierte Testanfrage erzeugt genau die erwartete D1-/Outbox-Wirkung, keine Reservierung, genau zwei separate Outbox-Einträge, Betreiber- und Kunden-Eingangsbestätigung jeweils im realen kontrollierten Empfängerpostfach; ein Provider-Message-ID ist kein Zustellnachweis;
 - Datenschutz-/Löschregel wird eingehalten.
 
 ## 7. Rollback

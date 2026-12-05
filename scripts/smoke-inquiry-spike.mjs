@@ -126,12 +126,13 @@ async function adminFetch(path, token, init = {}) {
   return fetch(`${baseUrl}${path}`, { ...init, headers });
 }
 
-async function waitForNotification() {
+async function waitForNotifications(inquiryId) {
   for (let index = 0; index < 50; index += 1) {
     const response = await fetch(`${baseUrl}/__spike/notifications`);
     if (response.ok) {
       const body = await response.json();
-      if (body.notifications?.[0]?.status === 'sent') return body.notifications[0];
+      const rows = body.notifications?.filter(row => row.inquiry_id === inquiryId) ?? [];
+      if (rows.length === 2 && rows.every(row => row.status === 'sent')) return rows;
     }
     await delay(100);
   }
@@ -215,10 +216,13 @@ try {
   assert.equal(successView.calls.reset, 1);
   assert.equal(successView.calls.outcomes.at(-1)?.code, 'received');
 
-  const notification = await waitForNotification();
-  assert.equal(notification.inquiry_id, accepted.inquiryId);
-  assert.equal(notification.attempts, 1);
-  assert.ok(notification.message_id);
+  const notifications = await waitForNotifications(accepted.inquiryId);
+  assert.deepEqual(notifications.map(row => row.kind).sort(), ['customer-received', 'owner-new-inquiry']);
+  for (const notification of notifications) {
+    assert.equal(notification.attempts, 1);
+    assert.ok(notification.message_id);
+    assert.equal(notification.last_error, null);
+  }
 
   // A receipt may be lost after the first D1 commit. The same UUID and
   // unmodified draft must return the original inquiry without a second email.
@@ -242,8 +246,8 @@ try {
   assert.deepEqual(await replayCount.json(), { count: 1 });
   const replayNotices = await fetch(`${baseUrl}/__spike/notifications`);
   const notices = (await replayNotices.json()).notifications;
-  assert.equal(notices.length, 1);
-  assert.equal(notices[0].attempts, 1);
+  assert.equal(notices.length, 2);
+  assert.ok(notices.every(row => row.attempts === 1));
 
   const validationView = recordedView();
   const validationController = createInquiryController(
@@ -364,6 +368,7 @@ try {
   const listBody = await list.json();
   assert.equal(listBody.inquiries.length, 1);
   assert.equal(listBody.inquiries[0].notification_status, 'sent');
+  assert.equal(listBody.inquiries[0].customer_notification_status, 'sent');
   for (const privateKey of ['email', 'phone', 'message']) {
     assert.equal(privateKey in listBody.inquiries[0], false, `admin list leaked ${privateKey}`);
   }
@@ -396,8 +401,14 @@ try {
   assert.deepEqual(await raceCount.json(), { count: 2 });
   const raceOutbox = await fetch(`${baseUrl}/__spike/notifications`);
   const raceNotices = (await raceOutbox.json()).notifications;
-  assert.equal(raceNotices.length, 2);
-  assert.equal(raceNotices.filter((notice) => notice.inquiry_id === racedId).length, 1);
+  assert.equal(raceNotices.length, 4);
+  assert.equal(raceNotices.filter((notice) => notice.inquiry_id === racedId).length, 2);
+  const raceSent = await waitForNotifications(racedId);
+  assert.ok(raceSent.every(row => row.attempts === 1));
+  const retryResponse = await adminFetch(`/api/admin/inquiries/${racedId}/notify`, token, { method: 'POST' });
+  assert.equal(retryResponse.status, 202);
+  await delay(200);
+  assert.ok((await waitForNotifications(racedId)).every(row => row.attempts === 1), 'manual retry must not resend accepted messages');
 
   execFileSync(
     wrangler,

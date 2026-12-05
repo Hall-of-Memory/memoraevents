@@ -76,11 +76,25 @@ function validTurnstileSiteKey(value) {
 function productionWorkerLooksBound(input) {
   if (!input.productionWorkerConfigExists) return false;
   const content = input.productionWorkerConfig ?? '';
-  return (
-    new RegExp(`"main"\\s*:\\s*"${PRODUCTION_INQUIRY_ENTRY.replace('.', '\\.') }"`).test(content) &&
-    /"SPIKE_MODE"\s*:\s*"production"/.test(content) &&
-    !/REPLACE_WITH|example\.invalid|local-only/i.test(content)
-  );
+  if (/REPLACE_WITH|example\.invalid|local-only/i.test(content)) return false;
+  // The private production config is deliberately the strict JSON subset of JSONC.
+  // Read values rather than searching for binding names in comments or strings.
+  let config;
+  try { config = JSON.parse(content); } catch { return false; }
+  const vars = config?.vars;
+  if (config?.main !== PRODUCTION_INQUIRY_ENTRY || vars?.SPIKE_MODE !== 'production') return false;
+  const singleAddress = value => typeof value === 'string' && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(value);
+  if (!singleAddress(vars.NOTIFY_TO) || !singleAddress(vars.NOTIFY_FROM)) return false;
+  const bindings = config.send_email;
+  if (!Array.isArray(bindings) || bindings.length !== 2) return false;
+  const owner = bindings.find(binding => binding?.name === 'NOTIFY_OWNER');
+  const customer = bindings.find(binding => binding?.name === 'NOTIFY_CUSTOMER');
+  const only = (values, address) => Array.isArray(values) && values.length === 1 && values[0] === address;
+  if (!owner || !customer || !only(owner.allowed_destination_addresses, vars.NOTIFY_TO)
+      || owner.destination_address !== undefined || !only(owner.allowed_sender_addresses, vars.NOTIFY_FROM)
+      || !only(customer.allowed_sender_addresses, vars.NOTIFY_FROM)
+      || customer.destination_address !== undefined || customer.allowed_destination_addresses !== undefined) return false;
+  return Array.isArray(config.triggers?.crons) && config.triggers.crons.includes('*/5 * * * *');
 }
 
 export function evaluateProductionReadiness(input) {
@@ -136,7 +150,7 @@ export function evaluateProductionReadiness(input) {
   if (!productionWorkerLooksBound(input)) {
     add(
       'inquiry.worker_config',
-      `customer-bound production Worker config must use ${PRODUCTION_INQUIRY_ENTRY}, SPIKE_MODE=production, and no placeholder/local values.`,
+      `customer-bound production Worker config must use ${PRODUCTION_INQUIRY_ENTRY}, SPIKE_MODE=production, both sender-restricted mail bindings, the owner recipient allowlist, pending-outbox cron, and no placeholder/local values.`,
     );
   }
 

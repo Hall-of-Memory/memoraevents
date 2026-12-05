@@ -17,6 +17,7 @@ const summary = {
   name: 'Frontend Smoke',
   status: 'new',
   notification_status: 'sent',
+  customer_notification_status: 'sent',
 };
 const detail = {
   ...summary,

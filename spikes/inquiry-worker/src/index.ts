@@ -6,7 +6,7 @@ import {
   type ValidatedInquirySubmission,
 } from '../../../shared/inquiry-contract.ts';
 import { verifyAccessRequest, type AccessEnv, type AdminIdentity } from './access.ts';
-import { actorRateLimitKey, ownerNotificationText } from './privacy.ts';
+import { actorRateLimitKey, ownerNotificationText, customerConfirmationText } from './privacy.ts';
 
 interface D1Result { success: boolean; meta?: { changes?: number }; }
 interface PreparedStatement {
@@ -32,6 +32,7 @@ interface Env extends AccessEnv {
   PUBLIC_ACTOR_LIMITER: RateLimiterLike;
   SMOKE_LIMITER?: RateLimiterLike;
   NOTIFY_OWNER: SendEmailLike;
+  NOTIFY_CUSTOMER: SendEmailLike;
   NOTIFY_TO: string;
   NOTIFY_FROM: string;
   PUBLIC_SITE_ORIGIN: string;
@@ -42,12 +43,18 @@ interface InquiryRow {
   phone: string | null; message: string | null; status: string; notification_status?: string | null;
 }
 interface NotificationRow {
-  id: string; inquiry_id: string; status: string; attempts: number;
+  id: string; inquiry_id: string; kind: NotificationKind; status: string; attempts: number;
   message_id: string | null; last_error: string | null; updated_at: number;
 }
 
 const OWNER_NOTIFICATION_KIND = 'owner-new-inquiry';
-const STALE_SENDING_MS = 15 * 60 * 1000;
+const CUSTOMER_NOTIFICATION_KIND = 'customer-received';
+type NotificationKind = typeof OWNER_NOTIFICATION_KIND | typeof CUSTOMER_NOTIFICATION_KIND;
+const DEFINITE_EMAIL_REJECTIONS = new Set([
+  'E_VALIDATION_ERROR', 'E_FIELD_MISSING', 'E_SENDER_NOT_VERIFIED',
+  'E_RECIPIENT_NOT_ALLOWED', 'E_RECIPIENT_SUPPRESSED', 'E_SENDER_DOMAIN_NOT_AVAILABLE',
+  'E_RATE_LIMIT_EXCEEDED', 'E_DAILY_LIMIT_EXCEEDED', 'E_DELIVERY_FAILED',
+]);
 
 function json(body: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extraHeaders } });
@@ -94,37 +101,63 @@ async function verifyTurnstile(token: string, secret: string, mode: string): Pro
     const result = await response.json() as { success?: boolean }; return result.success === true;
   } catch { return null; }
 }
-async function deliverOwnerNotification(inquiryId: string, env: Env): Promise<'sent' | 'skipped' | 'failed'> {
+async function deliverNotification(inquiryId: string, kind: NotificationKind, env: Env, retryFailed = false): Promise<'sent' | 'skipped' | 'failed'> {
+  if (!notificationBindingsAvailable(env)) return 'skipped';
   const now = Date.now();
+  // Pending rows may be claimed by the initial dispatch or the cron. Only an
+  // authenticated manual retry may claim a definite failure. Never reclaim
+  // sending rows: a provider may already have accepted the email.
+  const owner = kind === OWNER_NOTIFICATION_KIND;
   const claim = await env.DB.prepare(`
     UPDATE inquiry_notifications SET status = 'sending', attempts = attempts + 1, updated_at = ?, last_error = NULL
      WHERE inquiry_id = ? AND kind = ?
-       AND (status IN ('pending', 'failed') OR (status = 'sending' AND updated_at < ?))
-  `).bind(now, inquiryId, OWNER_NOTIFICATION_KIND, now - STALE_SENDING_MS).run();
-  if ((claim.meta?.changes ?? 0) === 0) return 'skipped';
+       AND (status = 'pending' OR (? = 1 AND status = 'failed'))
+  `).bind(now, inquiryId, kind, retryFailed ? 1 : 0).run();
+  if (!claim.success || (claim.meta?.changes ?? 0) === 0) return 'skipped';
   const row = await env.DB.prepare(`
     SELECT id, created_at, offer_id, package_id, event_date, event_type, location, name, email, phone, message, status
       FROM inquiries WHERE id = ?
   `).bind(inquiryId).first<InquiryRow>();
-  if (!row) {
-    await env.DB.prepare(`UPDATE inquiry_notifications SET status='failed', updated_at=?, last_error=? WHERE inquiry_id=? AND kind=?`)
-      .bind(Date.now(), 'inquiry-row-missing', inquiryId, OWNER_NOTIFICATION_KIND).run();
-    return 'failed';
-  }
+  const fail = async (code: string) => {
+    await env.DB.prepare(`UPDATE inquiry_notifications SET status='failed', updated_at=?, last_error=? WHERE inquiry_id=? AND kind=? AND status='sending' AND updated_at=?`)
+      .bind(Date.now(), code, inquiryId, kind, now).run();
+    return 'failed' as const;
+  };
+  if (!row) return fail('inquiry-row-missing');
+  let result: { messageId: string };
   try {
-    const result = await env.NOTIFY_OWNER.send({
-      to: env.NOTIFY_TO, from: env.NOTIFY_FROM,
-      subject: `Neue Anfrage: ${row.offer_id} am ${row.event_date}`, text: ownerNotificationText(row),
-    });
-    await env.DB.prepare(`UPDATE inquiry_notifications SET status='sent', updated_at=?, message_id=?, last_error=NULL WHERE inquiry_id=? AND kind=?`)
-      .bind(Date.now(), result.messageId, inquiryId, OWNER_NOTIFICATION_KIND).run();
-    return 'sent';
+    result = owner
+      ? await env.NOTIFY_OWNER.send({
+          to: env.NOTIFY_TO, from: env.NOTIFY_FROM,
+          subject: `Neue Anfrage: ${row.offer_id} am ${row.event_date}`, text: ownerNotificationText(row),
+        })
+      : await env.NOTIFY_CUSTOMER.send({
+          to: row.email, from: env.NOTIFY_FROM,
+          subject: 'Deine Anfrage bei MEMORA EVENT', text: customerConfirmationText(), replyTo: env.NOTIFY_TO,
+        });
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    await env.DB.prepare(`UPDATE inquiry_notifications SET status='failed', updated_at=?, last_error=? WHERE inquiry_id=? AND kind=?`)
-      .bind(Date.now(), message.slice(0, 500), inquiryId, OWNER_NOTIFICATION_KIND).run();
+    // Do not store provider messages (they may contain recipient addresses).
+    const code = error instanceof Error ? (error as Error & { code?: string }).code : undefined;
+    if (code && DEFINITE_EMAIL_REJECTIONS.has(code)) return fail(code);
+    // A timeout or unknown provider result may already have caused a send.
+    // Keep the claim non-retryable until the operator reconciles provider logs.
+    await env.DB.prepare(`UPDATE inquiry_notifications SET last_error=? WHERE inquiry_id=? AND kind=? AND status='sending' AND updated_at=?`)
+      .bind('email-outcome-unknown', inquiryId, kind, now).run();
     return 'failed';
   }
+  if (!result?.messageId) return 'failed';
+  // A provider-accepted send is not inbox delivery evidence. It must never become
+  // retryable just because the D1 update fails.
+  // Its row remains sending for manual provider reconciliation.
+  const saved = await env.DB.prepare(`UPDATE inquiry_notifications SET status='sent', updated_at=?, message_id=?, last_error=NULL WHERE inquiry_id=? AND kind=? AND status='sending' AND updated_at=?`)
+    .bind(Date.now(), result.messageId, inquiryId, kind, now).run();
+  return saved.success && (saved.meta?.changes ?? 0) === 1 ? 'sent' : 'failed';
+}
+async function deliverInquiryNotifications(inquiryId: string, env: Env, retryFailed = false): Promise<void> {
+  await Promise.allSettled([
+    deliverNotification(inquiryId, OWNER_NOTIFICATION_KIND, env, retryFailed),
+    deliverNotification(inquiryId, CUSTOMER_NOTIFICATION_KIND, env, retryFailed),
+  ]);
 }
 // Reuse the existing inquiry primary key for optional client UUIDv4 retries.
 // Match the complete stored draft before returning the original receipt;
@@ -145,7 +178,12 @@ async function replayInquiry(id: string, input: ValidatedInquirySubmission, env:
   return json({ inquiryId: id, status: 'received', bookingCreated: false, ownerNotification: 'unchanged', replayed: true }, 201);
 }
 
+function notificationBindingsAvailable(env: Env): boolean {
+  return typeof env.NOTIFY_OWNER?.send === 'function' && typeof env.NOTIFY_CUSTOMER?.send === 'function'
+    && Boolean(env.NOTIFY_TO?.trim() && env.NOTIFY_FROM?.trim());
+}
 async function handleInquiry(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
+  if (!notificationBindingsAvailable(env)) return json({ error: 'notification-unavailable' }, 503);
   const routeGate = await env.PUBLIC_ROUTE_LIMITER.limit({ key: 'public:inquiries' });
   if (!routeGate.success) return rateLimited('route');
   const contentType = request.headers.get('content-type') ?? '';
@@ -162,7 +200,7 @@ async function handleInquiry(request: Request, env: Env, ctx: ExecutionContextLi
   if (input.packageId) {
     if (!isKnownProductionPackage(input.offerId, input.packageId)) return json({ error: 'invalid-package-for-offer' }, 422);
   }
-  const actorGate = await env.PUBLIC_ACTOR_LIMITER.limit({ key: await actorRateLimitKey(input.offerId, input.email) });
+  const actorGate = await env.PUBLIC_ACTOR_LIMITER.limit({ key: await actorRateLimitKey(input.email) });
   if (!actorGate.success) return rateLimited('actor');
   // Only a complete matching prior inquiry can bypass a fresh Turnstile token;
   // this read is rate-limited and has no mail/outbox side effects.
@@ -174,14 +212,16 @@ async function handleInquiry(request: Request, env: Env, ctx: ExecutionContextLi
   if (human === false) return json({ error: 'human-verification-failed' }, 403);
   if (human === null) return json({ error: 'human-verification-unavailable' }, 503);
 
-  const id = input.submissionId ?? crypto.randomUUID(); const notificationId = crypto.randomUUID(); const now = Date.now();
+  const id = input.submissionId ?? crypto.randomUUID(); const now = Date.now();
   let results: D1Result[];
   try {
     results = await env.DB.batch([
       env.DB.prepare(`INSERT INTO inquiries (id,created_at,offer_id,package_id,event_date,event_type,location,name,email,phone,message,privacy_consent,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,1,'new')`)
         .bind(id, now, input.offerId, input.packageId ?? null, input.date, input.eventType, input.location, input.name, input.email, input.phone ?? null, input.message ?? null),
       env.DB.prepare(`INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,attempts,created_at,updated_at) VALUES (?,?,?,'pending',0,?,?)`)
-        .bind(notificationId, id, OWNER_NOTIFICATION_KIND, now, now),
+        .bind(crypto.randomUUID(), id, OWNER_NOTIFICATION_KIND, now, now),
+      env.DB.prepare(`INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,attempts,created_at,updated_at) VALUES (?,?,?,'pending',0,?,?)`)
+        .bind(crypto.randomUUID(), id, CUSTOMER_NOTIFICATION_KIND, now, now),
     ]);
   } catch {
     // A simultaneous identical request can win the D1 primary-key race.
@@ -199,7 +239,7 @@ async function handleInquiry(request: Request, env: Env, ctx: ExecutionContextLi
     }
     return json({ error: 'storage-failed' }, 500);
   }
-  ctx.waitUntil(deliverOwnerNotification(id, env));
+  ctx.waitUntil(deliverInquiryNotifications(id, env));
   return json({ inquiryId: id, status: 'received', bookingCreated: false, ownerNotification: 'queued' }, 201);
 }
 async function authorize(request: Request, env: Env): Promise<AdminIdentity | Response> {
@@ -214,7 +254,7 @@ async function listInquiries(env: Env): Promise<Response> {
   return json({ inquiries: rows.results });
 }
 async function listNotifications(env: Env): Promise<Response> {
-  const rows = await env.DB.prepare(`SELECT id,inquiry_id,status,attempts,message_id,last_error,updated_at FROM inquiry_notifications ORDER BY updated_at DESC LIMIT 100`).all<NotificationRow>();
+  const rows = await env.DB.prepare(`SELECT id,inquiry_id,kind,status,attempts,message_id,last_error,updated_at FROM inquiry_notifications ORDER BY updated_at DESC LIMIT 100`).all<NotificationRow>();
   return json({ notifications: rows.results });
 }
 async function updateInquiryStatus(request: Request, env: Env, id: string): Promise<Response> {
@@ -233,6 +273,12 @@ function decodeAdminInquiryId(encoded: string): string | null {
   catch { return null; }
 }
 export default {
+  // Recover durable pending work if the initial waitUntil was interrupted.
+  // Failed and uncertain sends are deliberately excluded; no automatic resend.
+  async scheduled(_event: unknown, env: Env): Promise<void> {
+    const rows = await env.DB.prepare(`SELECT inquiry_id,kind FROM inquiry_notifications WHERE status='pending' ORDER BY updated_at LIMIT 20`).all<Pick<NotificationRow, 'inquiry_id' | 'kind'>>();
+    await Promise.allSettled(rows.results.map(row => deliverNotification(row.inquiry_id, row.kind, env)));
+  },
   async fetch(request: Request, env: Env, ctx: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url);
     if (request.method==='GET' && url.pathname==='/health') return json({ ok:true, mode:env.SPIKE_MODE });
@@ -266,7 +312,7 @@ export default {
         if(inquiryId===null)return json({error:'invalid-inquiry-id'},400);
         const exists=await env.DB.prepare('SELECT id FROM inquiries WHERE id=?').bind(inquiryId).first<{id:string}>();
         if(!exists)return json({error:'inquiry-not-found'},404);
-        ctx.waitUntil(deliverOwnerNotification(inquiryId,env));
+        ctx.waitUntil(deliverInquiryNotifications(inquiryId,env,true));
         return json({inquiryId,notification:'retry-queued'},202);
       }
       if(request.method==='GET'&&url.pathname==='/api/admin/capabilities')return json({authenticatedAs:identity.email,inquiries:{readable:true,statusWritable:true},notifications:{readable:true,retryable:true},content:{readable:true,writable:false,reason:'cms-path-pending-t011'}});
