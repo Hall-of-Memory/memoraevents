@@ -31,16 +31,18 @@ interface Props {
   assetBase: string;
   wizardHref: string;
   productWhatsAppHref: (product: string) => string | undefined;
+  compact?: boolean;
+  inquiryActive?: boolean;
 }
 
-const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = Astro.props;
+const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref, compact = false, inquiryActive = false } = Astro.props;
 ---
 <section class="hom-products" id="angebote" aria-labelledby="hom-products-title">
   <div class="shell">
     <header class="hom-section-heading">
       <p class="eyebrow">Unsere Produkte</p>
-      <h2 id="hom-products-title">Zwei Möglichkeiten.<br /><em>Dein besonderer Moment.</em></h2>
-      <p>Fotobox oder Fotospiegel – zwei Erlebnisse für deinen besonderen Anlass.</p>
+      <h2 id="hom-products-title">{compact ? "Fotobox oder Fotospiegel?" : <>Zwei Möglichkeiten.<br /><em>Dein besonderer Moment.</em></>}</h2>
+      {!compact && <p>Fotobox oder Fotospiegel – zwei Erlebnisse für deinen besonderen Anlass.</p>}
     </header>
 
     <div class="hom-product-grid">
@@ -54,14 +56,15 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = 
             <ul>
               {offer.highlights.map((highlight) => <li>{highlight}</li>)}
             </ul>
-            <details class="demo-offer-details">
+            {!compact && <details class="demo-offer-details">
               <summary>Mehr erfahren <span aria-hidden="true">+</span></summary>
               <p>{offer.moreInfo}</p>
-            </details>
+            </details>}
+            {compact && offer.slug === "fotospiegel" && <p class="memora-photo-note">Festliche Kulisse zum Fotospiegel.</p>}
             <a class="memora-product-link" href={`${assetBase}produkte/${offer.slug}/`}>Produkt entdecken <span aria-hidden="true">→</span></a>
-            <div class="hom-product-actions">
-              <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={`${offer.title} auswählen`}>Unverbindlich anfragen</a>
-              {productWhatsAppHref(offer.title) && (
+            <div class:list={["hom-product-actions", { "is-draft": compact && !inquiryActive }]}>
+              <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={compact && !inquiryActive ? `${offer.title}: Anfragevorschau` : `${offer.title} auswählen`}>{compact && !inquiryActive ? "Anfragevorschau" : "Unverbindlich anfragen"}</a>
+              {(!compact || inquiryActive) && productWhatsAppHref(offer.title) && (
                 <a
                   href={productWhatsAppHref(offer.title)}
                   target="_blank"
@@ -78,7 +81,7 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = 
 </section>
 
 
-<section class="hom-benefits" aria-labelledby="hom-benefits-title">
+{!compact && <section class="hom-benefits" aria-labelledby="hom-benefits-title">
   <div class="shell">
     <header class="hom-section-heading hom-section-heading-compact">
       <p class="eyebrow">Warum MEMORA EVENT</p>
@@ -94,20 +97,20 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = 
       ))}
     </div>
   </div>
-</section>
+</section>}
 <section class="hom-packages" id="leistungen" aria-labelledby="hom-packages-title">
   <div class="shell hom-packages-grid">
-    <div><p class="eyebrow">Individuelles Angebot</p><h2 id="hom-packages-title">So persönlich <em>wie dein Event.</em></h2></div>
+    <div><p class="eyebrow">Individuelles Angebot</p><h2 id="hom-packages-title">{compact ? "Ausstattung nach Absprache" : <>So persönlich <em>wie dein Event.</em></>}</h2></div>
     <div class="hom-packages-copy">
       <p>Wir stimmen die Ausstattung und den Leistungsumfang passend zu deinem Anlass ab. Nach deiner Anfrage erhältst du ein individuelles Angebot.</p>
       <p>Je nach Produkt und Absprache sind folgende Ergänzungen vorgesehen:</p>
       <ul><li>Individuelle Fotolayouts</li><li>Digitale Fotos</li><li>Requisiten</li><li>Roter Teppich</li><li>Goldene Absperrständer mit schwarzen und roten Samtseilen</li></ul>
-      <a href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
+      {!compact && <a href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>}
     </div>
   </div>
 </section>
 
-<section class="memora-occasions" id="anlaesse" aria-labelledby="occasions-title">
+{!compact && <section class="memora-occasions" id="anlaesse" aria-labelledby="occasions-title">
   <div class="shell">
     <header class="hom-section-heading">
       <p class="eyebrow">Für deinen Anlass</p>
@@ -120,33 +123,34 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref } = 
       <a href="#angebote"><span aria-hidden="true">◇</span><h3>Firmenevent</h3><p>Menschen zusammenbringen und besondere Begegnungen in Bildern sammeln.</p><small>Produkte entdecken →</small></a>
     </div>
   </div>
+</section>}
+
+<section class="hom-process" id="ablauf" aria-labelledby="hom-process-title">
+  <div class="shell">
+    <header class="hom-section-heading hom-section-heading-compact">
+      <p class="eyebrow">So funktioniert’s</p>
+      <h2 id="hom-process-title">{compact ? "So läuft deine Anfrage ab" : <>Vom ersten Wunsch <em>zum Erinnerungsmoment.</em></>}</h2>
+    </header>
+    <ol class="hom-process-grid">
+      {(compact ? steps.slice(0, 3) : steps).map((step) => (
+        <li>
+          <span>{step.number}</span>
+          <h3>{step.title}</h3>
+          <p>{compact && !inquiryActive && step.number === "02" ? "Nach Freischaltung Datum, Ort und Kontaktdaten übermitteln." : step.text}</p>
+        </li>
+      ))}
+    </ol>
+    {compact && <div id="anfrage" class="memora-process-action">{inquiryActive ? <a class="button button-primary" href={wizardHref}>Unverbindlich anfragen →</a> : <p>Der Anfrageversand ist noch nicht freigeschaltet. Die Anfragevorschau versendet keine Daten.</p>}</div>}
+  </div>
 </section>
 
 <section class="hom-gallery" id="galerie" aria-labelledby="hom-gallery-title">
   <div class="shell">
     <header class="hom-section-heading hom-section-heading-light">
       <p class="eyebrow">Ausblick · Demnächst verfügbar</p>
-      <h2 id="hom-gallery-title">Magazinbox.<br /><em>Dein Moment. Dein Cover.</em></h2>
+      <h2 id="hom-gallery-title">{compact ? "Magazinbox" : <>Magazinbox.<br /><em>Dein Moment. Dein Cover.</em></>}</h2>
       <p>Ein besonderer Fotospot für zukünftige Events. Die Magazinbox ist derzeit noch nicht anfragbar.</p>
     </header>
     <EventIllustration kind="magazinbox" />
-  </div>
-</section>
-
-<section class="hom-process" id="ablauf" aria-labelledby="hom-process-title">
-  <div class="shell">
-    <header class="hom-section-heading hom-section-heading-compact">
-      <p class="eyebrow">So funktioniert’s</p>
-      <h2 id="hom-process-title">Vom ersten Wunsch <em>zum Erinnerungsmoment.</em></h2>
-    </header>
-    <ol class="hom-process-grid">
-      {steps.map((step) => (
-        <li>
-          <span>{step.number}</span>
-          <h3>{step.title}</h3>
-          <p>{step.text}</p>
-        </li>
-      ))}
-    </ol>
   </div>
 </section>

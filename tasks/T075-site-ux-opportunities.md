@@ -1,6 +1,6 @@
 ---
 id: T075
-status: done
+status: active
 priority: P1
 dependencies: []
 ---
@@ -91,3 +91,10 @@ P0 in kleinen reversiblen Tests/PRs, möglichst beim bestehenden T069/T008-Codep
 - **Gepinnter Auslieferungsbeleg:** [GitHub Main Verify/Pages Runtime 42156983404](https://github.com/Hall-of-Memory/memoraevents/actions/runs/42156983404) auf exakt `647b4d0af94cf6c8e690f3729a3e5d03aeb36eb2`: **verify SUCCESS**, **pages-runtime SUCCESS**, Cloudflare `Workers Builds: hall-of-memory` SUCCESS. Öffentlich gelesenes GitHub-Pages-Receipt: `sourceRevision=647b4d0af94cf6c8e690f3729a3e5d03aeb36eb2`, `verifyRunId=42156983404`. `https://memoraevents.de/demo/konfigurator/` zeigt den aktiven `Auswahl kopieren`-Button statt des alten deaktivierten Anfrageknopfs, ohne `<form>`, mit `noindex,nofollow` und CSP `form-action 'none'`.
 - **Echter öffentlicher Vier-Breiten-Browserlauf:** [Read-only Stage-1 Chrome Smoke 42157259963](https://github.com/Hall-of-Memory/memoraevents/actions/runs/42157259963) auf derselben Source-SHA **PASS**. Tatsächliche Produkt-CTAs für Fotobox, Fotospiegel, Magazinbox, zwölf Pakete, Eventvalidierung und Paketpreisänderung `349→449 €` bei **1440/1024/834/390 px** bestanden. Kopierbutton mit *simulierter erlaubter Clipboard-API* schreibt alle angezeigten Werte in lokalen Text einschließlich No-Booking-/No-Send-Hinweis; bei *simulierter API-Ablehnung* wird das schreibgeschützte Textfeld fokussiert und vollständig markiert. Erfasste Netzwerkschreibvorgänge `0`, `customerSubmission=false`. Diese Tests simulieren Browserberechtigungen; sie sind kein Beweis für die System-Zwischenablage jedes Endgeräts.
 - **Aufgabengrenze:** Der T075-P2-Folgeslice ist technisch öffentlich abgenommen, ohne das ursprüngliche `done` für P0/P1 rückwirkend umzudeuten. Das Kopieren ist eine lokale Notlösung für später, **kein** Anfrageeingang und kein Betreiberempfang. Alle weiterhin nötigen Freigaben und echten Versandketten verbleiben bei T069/T009/T057/F1–F12; T070-Legacy-Domain sowie T010-Medien bleiben eigene Aufgaben.
+
+## Kompakte Launch-UX — 05.12.2026
+- Folgeslice auf Main 426964663c1493eee4bdf99b62dea97c80089200: öffentliche Startseite mit sechs Funktionsbereichen, verständlicher Produktüberschrift, kürzeren Produktkarten, Leistungen, Magazinbox-Ausblick, drei Prozessschritten und FAQ/Kontakt. Historische Designvorschau bleibt getrennt.
+- Draft-CTAs: Produkte entdecken, Kontakt und klar bezeichnete lokale Anfragevorschau; keine Behauptung eines Anfrageversands, keine neue aktive E-Mail-/WhatsApp-Akquise. Freigabestatus aus bestehendem resolveInquiryRelease, keine Datenverarbeitung aktiviert. Produktdetail-URLs und Produktvorauswahl erhalten.
+- Abnahme offen bis relevanter Verify/CI, regulärem Merge und öffentlichem Browser-Smoke bei 390/834/1024/1440 px. T069 bleibt für echte Anfragen verantwortlich.
+
+- Lokale Abnahme: Node 22.23.4, `npm ci` Audit 0; `npm run verify` 23 PASS / 0 FAIL / 0 BLOCKED (Task `b6e8abb8003c4ab8aad163b9`). Erweiterter Visual-Test (`d9197136894a40b687a77804`): Chrome, 390/834/1024/1440 px, 24 Screenshots, Root und beide Produktseiten ohne horizontalen Überlauf, sechs Root-Hauptabschnitte, drei Prozessschritte, geladene Produktfotos, richtige Vorschau-Links und keine aktiven Sendeformulare. Root-Höhe 390 px: 5.173 px (historisch ca. 9.850 px; etwa 47 % weniger). Öffentlicher Nachweis erst nach PR/Merge/Deployment.

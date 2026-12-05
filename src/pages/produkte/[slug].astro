@@ -4,6 +4,7 @@ import MemoraHeader from '../../components/landing/MemoraHeader.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { demoOffers, demoSite } from '../../data/demo';
 import { resolveSeoState } from '../../lib/seo';
+import { resolveInquiryRelease } from '../../lib/inquiry-release';
 import '../../styles/demo.css';
 import '../../styles/product.css';
 export function getStaticPaths() {
@@ -16,35 +17,35 @@ const seo = resolveSeoState(Astro.site?.href, demoSite.launchStatus, Astro.url.p
 const wizardPath = 'anfrage/';
 const wizardFor = () => `${assetBase}${wizardPath}?produkt=${encodeURIComponent(offer.id)}`;
 const others = demoOffers.filter((item) => item.id !== offer.id);
+const { active: inquiryActive } = resolveInquiryRelease({ productionMode: true, apiUrl: import.meta.env.PUBLIC_INQUIRY_API_URL, siteKey: import.meta.env.PUBLIC_TURNSTILE_SITE_KEY, development: import.meta.env.DEV, publicSiteUrl: Astro.site?.href });
 ---
 <BaseLayout title={`${offer.title} — MEMORA EVENT`} description={offer.description} noIndex={!seo.indexable} canonicalUrl={seo.canonicalUrl} bodyClass="demo-page" formActionSource="'none'">
-  <MemoraHeader homeHref={home} {assetBase} inquiryHref={assetBase + wizardPath} />
+  <MemoraHeader homeHref={home} {assetBase} inquiryHref={inquiryActive ? assetBase + wizardPath : home + "#kontakt"} inquiryLabel={inquiryActive ? "Unverbindlich anfragen" : "Kontakt & Starttermin"} />
   <main id="main-content" tabindex="-1">
     <section class="memora-product-hero shell">
       <div>
         <a class="memora-back" href={`${home}#angebote`}>← Alle Produkte</a>
         <p class="eyebrow">{offer.kicker}</p>
-        <h1>{offer.title}.<br /><em>Dein Fotomoment.</em></h1>
+        <h1>{offer.title}</h1>
         <p class="memora-product-lead">{offer.description}</p>
-        <a class="button button-primary" href={wizardFor()}>Unverbindlich anfragen →</a>
+        <a class:list={["button", inquiryActive ? "button-primary" : "button-ghost"]} href={wizardFor()}>{inquiryActive ? "Unverbindlich anfragen" : "Anfragevorschau"} →</a>
+        {!inquiryActive && <p>Der Anfrageversand ist noch nicht freigeschaltet.</p>}
       </div>
-      <ProductPhoto kind={offer.slug} large />
+      <figure><ProductPhoto kind={offer.slug} large />{offer.slug === "fotospiegel" && <figcaption class="memora-photo-note">Festliche Kulisse zum Fotospiegel.</figcaption>}</figure>
     </section>
     <section class="memora-product-details shell" aria-labelledby="product-details-title">
-      <header><p class="eyebrow">Das Erlebnis</p><h2 id="product-details-title">Für deinen Anlass.<br /><em>Mit deinem Stil.</em></h2></header>
+      <header><p class="eyebrow">Das Erlebnis</p><h2 id="product-details-title">Das bietet dir {offer.title === "Fotobox" ? "die Fotobox" : "der Fotospiegel"}</h2></header>
       <div><p>{offer.moreInfo}</p><ul>{offer.highlights.map((highlight) => <li>{highlight}</li>)}</ul></div>
     </section>
     <section class="hom-packages" aria-labelledby="product-quote-title">
       <div class="shell"><header class="hom-section-heading"><p class="eyebrow">Individuelles Angebot</p><h2 id="product-quote-title">Dein Event.<br /><em>Dein passender Umfang.</em></h2></header>
-        <p>Wir stimmen Ausstattung und Leistungen mit dir persönlich ab. Frage dein Wunschdatum unverbindlich an.</p>
-        <a class="button button-primary" href={wizardFor()}>Unverbindlich anfragen →</a>
+        <p>Wir stimmen Ausstattung und Leistungen mit dir persönlich ab. Individuelle Fotolayouts, digitale Fotos, Requisiten, roter Teppich und goldene Absperrständer sind nach Absprache vorgesehen.</p>
       </div>
     </section>
     <section class="memora-product-related shell" aria-labelledby="related-title">
-      <header class="hom-section-heading"><p class="eyebrow">Weitere Fotomomente</p><h2 id="related-title">Entdecke auch <em>unser zweites Angebot.</em></h2></header>
+      <header class="hom-section-heading"><p class="eyebrow">Weitere Fotomomente</p><h2 id="related-title">Auch interessant: {others[0]?.title}</h2></header>
       <div class="memora-product-package-grid">{others.map((item) => <a class="hom-package-card" href={`${assetBase}produkte/${item.slug}/`}><h3>{item.title}</h3><p>{item.description}</p><span class="memora-product-link">Produkt entdecken →</span></a>)}</div>
     </section>
-    <section class="memora-product-cta"><div class="shell"><p class="eyebrow">Dein Event beginnt hier</p><h2>Ein Moment.<br /><em>Viele Erinnerungen.</em></h2><p>Erzähl uns von deinem Anlass und erhalte ein individuelles Angebot.</p><a class="button button-primary" href={wizardFor()}>Unverbindlich anfragen →</a></div></section>
   </main>
   <footer class="site-footer demo-footer shell"><a class="demo-brand" href={home} aria-label="MEMORA EVENT Start"><img src={`${assetBase}brand/memora-event-logo.svg`} alt="MEMORA EVENT" width="389" height="270" loading="lazy" decoding="async" /></a><p>Fotobox · Fotospiegel<br /><a href={`${assetBase}impressum/`}>Impressum</a> · <a href={`${assetBase}datenschutz/`}>Datenschutz</a></p><a href={home}>Zur Startseite ↑</a></footer>
 </BaseLayout>

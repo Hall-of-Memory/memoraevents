@@ -81,5 +81,5 @@
 | T072 | done | iPad-Anfrageformular: Datum und Veranstaltungsart ohne Überlappung |
 | T073 | active | NixOS-Bootpersistenz / Grabowski-Wiederanlauf (bestehende Projektaufgabe) |
 | T074 | done | Codeaudit: zwei Workerfehler korrigiert, PR #125 gemergt und nach Merge verifiziert |
-| T075 | done | Technische Produkt-/Paket-CTAs, Demo-Vorschau und Launch-SEO integriert; öffentlicher 4-Breiten-Browser-Smoke bestanden, echte Anfrage T069 weiterhin extern gesperrt |
+| T075 | active | Kompakte Launch-UX, wahrheitsgemäße Anfrageführung, öffentliche Browserabnahme |
 | T076 | done | V1 auf Fotobox und Fotospiegel begrenzen; inaktive Angebote auch serverseitig ausschließen |

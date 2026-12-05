@@ -121,7 +121,11 @@ async function run() {
         stageOneSafe(state, path, width);
         if (path === '/') {
           assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll(".demo-preview-bar").length'), 0);
-          assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll("[data-demo-inquiry-disabled]").length'), 1);
+          assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll("[data-demo-inquiry-disabled]").length'), 0);
+          assert.equal(await evaluate(cdp, sessionId, 'document.querySelectorAll("main > section").length'), 6);
+          assert.match(await evaluate(cdp, sessionId, 'document.querySelector("h1").innerText'), /Fotobox & Fotospiegel/);
+          assert.equal(await evaluate(cdp, sessionId, 'document.querySelector("#memora-navigation .nav-cta").getAttribute("href")'), '#kontakt');
+          assert.equal(await evaluate(cdp, sessionId, 'Array.from(document.links).filter(a=>a.href.startsWith("mailto:")||a.href.includes("wa.me/")).length'), 0);
           assert.match(await evaluate(cdp, sessionId, 'document.querySelector(".demo-contact-card").innerText'), /Anfragefunktion befindet sich in der Vorschau/);
         }
         checks.push(width + ' ' + path + ' sendefrei');
@@ -130,7 +134,7 @@ async function run() {
         await navigate(cdp, sessionId, '/');
         const clicked = await evaluate(cdp, sessionId, '(() => {'
           + 'const a=document.querySelector("#angebot-' + offer + ' .hom-product-actions a");'
-          + 'if(!a)return false;a.click();return true;})()');
+          + 'if(!a||!a.innerText.includes("Anfragevorschau"))return false;a.click();return true;})()');
         assert.equal(clicked, true, 'homepage product CTA missing: ' + offer);
         await waitFor(cdp, sessionId,
           'location.pathname==="/anfrage/" && document.querySelector("select[name=offerId]")?.value==="' + offer + '"',
