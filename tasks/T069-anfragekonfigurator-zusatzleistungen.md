@@ -6,6 +6,19 @@ dependencies: [T004, T056]
 ---
 # MEMORA EVENT: Anfragekonfigurator mit Paketen und Zusatzleistungen
 
+## Vorrangige V1-Entscheidung — 05.12.2026
+
+**Zieltermin: 09.12.2026.** Betreiberanforderung ersetzt widersprechende frühere V1-Preis-, Paket-, Galerie- und Bestätigungsregeln; historische Nachweise bleiben erhalten. Keine privaten Personen-/Unternehmensunterlagen im öffentlichen Repo.
+
+- Startseite und mobile Produktpräsentation für Fotobox/Fotospiegel; Magazinbox ausschließlich als klar gekennzeichneter, nicht anfragbarer Ausblick „Demnächst verfügbar“. Keine anderen Produktbereiche ergänzen.
+- Keine öffentlichen Preise, Preisrechner oder Paketwahl, auch nicht über alte Demo-/Preisrouten, SEO oder öffentlich ausgelieferte Katalogdaten. Historische Paketdaten intern erhalten, nicht als aktuelle Vertragsangebote behandeln.
+- Unverbindliches schlankes Anfrageformular: aktives Produkt, Veranstaltungsdatum und -ort, Name, E-Mail, optional weitere Kontaktdaten und Anmerkungen. Keine Pflicht zur Paketwahl. Individuelle Angebote nach Anfrage. Kein automatischer Vertrag/Reservierung, keine Zahlung oder Kundenkonten.
+- Vorgesehene Extras (individuelles Layout, digitale Fotos, Requisiten, roter Teppich, goldene Absperrständer mit schwarzen/roten Samtseilen) nur unverbindlich als nach Absprache mögliche Leistungen; keine Preis- oder Leistungsversprechen erfinden. Genaue Pakete, Mietbedingungen und Lieferkosten nach V1.
+- Bestehenden Worker/D1/Outbox-Pfad nutzen. Neue V1-Anforderung: tatsächlicher Eingang beim bereitgestellten geschäftlichen Postfach und automatische reine Eingangsbestätigung an die anfragende Person, erst nach dauerhaft angenommener Anfrage. Verifizierter Absender, keine fremde Absenderidentität, keine Marketingmail, kein Buchungsversprechen. Fehlversand-/Wiederholungs-/Missbrauchs- und Zustelltests einschließen.
+- T025 private Kundengalerie ausdrücklich nach V1; kein Launchblocker. T013 Buchung/Zahlung bleibt vertagt. Admin-Oberfläche, Paket-/Extra-Regeln und Telefon/WhatsApp nicht künstlich zu neuen Launchblockern machen.
+- Betreiberidentität und ladungsfähige Anschrift, tatsächlicher Gewerbestart, Rechts-/Datenschutzinformationen, bestätigte Datenlöschregel (90 Tage nach Bearbeitungsabschluss/letztem Kontakt nur Vorschlag, noch nicht beschlossen), zulässige Medien, produktive Mail-/Worker-Bindings und tatsächliche Betreiber-/Kunden-Zustellung sind vor Aktivierung nachzuweisen. Produktbilder bei fehlenden Nutzungsrechten nicht veröffentlichen; neutrale Darstellung statt fremder Bilder. Allgemeine Freigabe und konkrete Launch-Scope-Vorgabe liegen vor; keine Freigabe unbekannter Sachangaben, finaler Rechtstexte oder ungetesteter Datenverarbeitung daraus ableiten.
+- T069 bleibt die Integrationsbahn; bestehende T009/T010/T011/T049/T057 bearbeiten die jeweiligen Eingaben, keine parallele Taskwahrheit. Abnahme: offizielle Root-Website statt Demo, responsive Produktdarstellung, keine öffentlichen Preise/Paketwahl, echte synthetische Testanfrage mit bestätigtem Postfacheingang und Kundenbestätigung, korrekte Rechtstexte, produktive Revision und QR-Ziel geprüft. Freigabesperren bis zu erfüllten realen Bedingungen beibehalten, nicht umgehen.
+
 ## Ziel und Kundenentscheidung
 
 Kundenwunsch vom 01.11.2026: Die Bedienführung von https://melody-fotobox.de/ als funktionale Referenz für MEMORA EVENT nutzen. Besucher sollen Produkt, Veranstaltung, freigegebene Pakete und optional buchbare Zusatzleistungen verständlich zusammenstellen, die vorläufige Preissumme sehen und eine **unverbindliche Anfrage** stellen können. Eigene Gestaltung und Inhalte behalten; keine fremden Medien, Bewertungen, Texte, Geschäftsbedingungen oder Preise unautorisiert übernehmen.
