@@ -4,10 +4,14 @@
     "slug": "fotobox",
     "title": "Fotobox",
     "kicker": "Der Klassiker für dein Event",
-    "description": "Der Klassiker für dein Event. Hochwertige Fotos, einfache Bedienung und auf Wunsch Sofortdruck.",
-    "moreInfo": "Die MEMORA EVENT Fotobox schafft einen unkomplizierten Fotomoment für Hochzeiten, Geburtstage, Firmenfeiern und besondere Events. Den genauen Leistungsumfang stimmen wir passend zum gewählten Paket vorab mit dir ab.",
+    "description": "Der Klassiker für dein Event. Fotos, einfache Bedienung und ein gemeinsames Erlebnis für deine Gäste.",
+    "moreInfo": "Die MEMORA EVENT Fotobox schafft einen unkomplizierten Fotomoment für Hochzeiten, Geburtstage, Firmenfeiern und besondere Events. Leistungen und Ausstattung stimmen wir persönlich mit dir ab.",
     "motif": "flash",
-    "highlights": ["Hochwertige Fotos", "Auf Wunsch Sofortdruck", "Individuell fürs Event"],
+    "highlights": [
+      "Fotos für deine Gäste",
+      "Einfache Bedienung",
+      "Individuell fürs Event"
+    ],
     "sortOrder": 10,
     "source": "customer-provided"
   },
@@ -17,9 +21,13 @@
     "title": "Fotospiegel",
     "kicker": "Dein Event im Rampenlicht",
     "description": "Der interaktive Fotospiegel wird selbst zum Highlight deiner Veranstaltung und verbindet hochwertige Fotos mit einem besonderen Erlebnis.",
-    "moreInfo": "Der MEMORA EVENT Fotospiegel verbindet hochwertige Fototechnik mit einer auffälligen, eleganten Inszenierung. Die Druckpakete und den genauen Leistungsumfang stimmen wir passend zu deinem Event ab.",
+    "moreInfo": "Der MEMORA EVENT Fotospiegel verbindet Fototechnik mit einer auffälligen, eleganten Inszenierung. Den genauen Leistungsumfang stimmen wir passend zu deinem Event ab.",
     "motif": "mirror",
-    "highlights": ["Interaktives Erlebnis", "Hochwertige Fototechnik", "Passende Druckpakete"],
+    "highlights": [
+      "Interaktives Erlebnis",
+      "Hochwertige Fototechnik",
+      "Persönlich abgestimmte Ausstattung"
+    ],
     "sortOrder": 20,
     "source": "customer-provided"
   },
@@ -31,7 +39,11 @@
     "description": "Der besondere Fotospot: Deine Gäste werden selbst zum Cover-Star.",
     "moreInfo": "Die MEMORA EVENT Magazinbox ist eine begehbare Fotokulisse im Stil eines Magazin-Covers. Namen, Veranstaltungsdatum, Beschriftung und Gestaltung können passend zum Event individualisiert werden.",
     "motif": "editorial",
-    "highlights": ["Begehbare Fotokulisse", "Personalisierbares Cover", "Besonderer Event-Fotospot"],
+    "highlights": [
+      "Begehbare Fotokulisse",
+      "Personalisierbares Cover",
+      "Besonderer Event-Fotospot"
+    ],
     "sortOrder": 30,
     "source": "customer-provided"
   }

@@ -128,97 +128,38 @@ async function run() {
           + 'if(!a)return false;a.click();return true;})()');
         assert.equal(clicked, true, 'homepage product CTA missing: ' + offer);
         await waitFor(cdp, sessionId,
-          'location.pathname==="/demo/konfigurator/" && document.querySelector("input[name=wizardOffer]:checked")?.value==="' + offer + '"',
+          'location.pathname==="/anfrage/" && document.querySelector("select[name=offerId]")?.value==="' + offer + '"',
           offer + ' clicked homepage CTA and preselected wizard');
-        stageOneSafe(await evaluate(cdp, sessionId, domState), '/demo/konfigurator/', width);
+        stageOneSafe(await evaluate(cdp, sessionId, domState), '/anfrage/', width);
         checks.push(width + ' homepage ' + offer + ' CTA');
       }
       for (const offer of ['fotobox', 'fotospiegel']) {
         const path = '/produkte/' + offer + '/';
         await navigate(cdp, sessionId, path);
         const activated = await evaluate(cdp, sessionId, '(() => {'
-          + 'const link=[...document.querySelectorAll("a[href*=konfigurator]")]'
+          + 'const link=[...document.querySelectorAll("a[href*=anfrage]")]'
           + '.find(a=>a.href.includes("produkt=' + offer + '"));'
           + 'if(!link)return false;link.click();return true;})()');
         assert.equal(activated, true, 'missing product hero CTA for ' + offer);
         await waitFor(cdp, sessionId,
-          'location.pathname==="/demo/konfigurator/" && document.querySelector("[data-configurator-preview]")?.dataset.activeStep==="0"',
+          'location.pathname==="/anfrage/" && document.querySelector("select[name=offerId]")?.value==="' + offer + '"',
           offer + ' wizard navigation');
         assert.equal(await evaluate(cdp, sessionId,
-          'document.querySelector("input[name=wizardOffer]:checked")?.value'), offer,
+          'document.querySelector("select[name=offerId]")?.value'), offer,
         offer + ' must be preselected');
-        stageOneSafe(await evaluate(cdp, sessionId, domState), '/demo/konfigurator/', width);
+        stageOneSafe(await evaluate(cdp, sessionId, domState), '/anfrage/', width);
         checks.push(width + ' ' + offer + ' clicked and preselected');
       }
-      await navigate(cdp, sessionId, '/preise/');
-      const linkCount = await evaluate(cdp, sessionId,
-        '[...document.querySelectorAll("a[href*=konfigurator]")].filter(a=>a.href.includes("paket=")).length');
-      assert.equal(linkCount, 12, 'all twelve confirmed package links must exist');
-      const clicked = await evaluate(cdp, sessionId, '(() => {'
-        + 'const a=[...document.querySelectorAll("a[href*=konfigurator]")]'
-        + '.find(a=>a.href.includes("paket=fotobox-classic"));'
-        + 'if(!a)return false;a.click();return true;})()');
-      assert.equal(clicked, true, 'missing Classic price CTA');
-      await waitFor(cdp, sessionId,
-        'location.pathname==="/demo/konfigurator/" && document.querySelector("input[value=fotobox-classic]")?.checked===true',
-        'Classic package preselection');
-      const selection = await evaluate(cdp, sessionId,
-        '({price:document.querySelector("[data-wizard-price]")?.textContent,'
-        + 'step:document.querySelector("[data-configurator-preview]")?.dataset.activeStep})');
-      assert.ok(selection.price?.includes('349'), 'Classic price disappeared');
-      assert.equal(selection.step, '0');
-      const result = await evaluate(cdp, sessionId, '(() => {'
-        + 'const root=document.querySelector("[data-configurator-preview]");'
-        + 'const next=root.querySelector("[data-wizard-next]"), back=root.querySelector("[data-wizard-back]");'
-        + 'next.click();next.click();'
-        + 'const invalid={step:root.dataset.activeStep,text:root.querySelector("[data-wizard-error]")?.textContent,'
-        + 'focused:document.activeElement===root.querySelector("[data-wizard-error]")};'
-        + 'root.querySelector("[name=wizardEvent]").value="Hochzeit";'
-        + 'const date=new Date();date.setFullYear(date.getFullYear()+1);'
-        + 'root.querySelector("[name=wizardDate]").value=[date.getFullYear(),String(date.getMonth()+1).padStart(2,"0"),'
-        + 'String(date.getDate()).padStart(2,"0")].join("-");'
-        + 'root.querySelector("[name=wizardLocation]").value="Lübeck";'
-        + 'next.click();const packageStep=root.dataset.activeStep;'
-        + 'next.click();const reviewStep=root.dataset.activeStep;'
-        + 'const before=root.querySelector("[data-review-price]")?.textContent;'
-        + 'back.click();const party=root.querySelector("input[value=fotobox-party]");'
-        + 'party.checked=true;party.dispatchEvent(new Event("change",{bubbles:true}));'
-        + 'next.click();const after=root.querySelector("[data-review-price]")?.textContent;'
-        + 'return {invalid,packageStep,reviewStep,finalStep:root.dataset.activeStep,before,after,'
-        + 'forms:document.querySelectorAll("form").length};})()');
-      assert.equal(result.invalid.step, '1', 'invalid event details were accepted');
-      assert.ok(result.invalid.text?.includes('Datum'), 'missing event validation message');
-      assert.equal(result.invalid.focused, true, 'error message should receive keyboard focus');
-      assert.equal(result.packageStep, '2');
-      assert.equal(result.reviewStep, '3');
-      assert.equal(result.finalStep, '3');
-      assert.ok(result.before?.includes('349') && result.after?.includes('449'),
-        'price must follow package changes on back/forward');
-      assert.equal(result.forms, 0, 'wizard became submit-capable');
-      checks.push(width + ' 12 package links, invalid event, 4 steps, back/edit, 349->449');
-      const copyResult = await evaluate(cdp, sessionId, '(async()=>{'
-        + 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__memoraCopied=text;}}});'
-        + 'document.querySelector("[data-wizard-copy]").click();'
-        + 'await new Promise(resolve=>setTimeout(resolve,0));'
-        + 'return {value:window.__memoraCopied,status:document.querySelector("[data-wizard-copy-status]")?.textContent,'
-        + 'forms:document.querySelectorAll("form").length};})()');
-      assert.ok(copyResult.value?.includes('Fotobox') && copyResult.value.includes('Hochzeit')
-        && copyResult.value.includes('Lübeck') && copyResult.value.includes('449')
-        && copyResult.value.includes('Keine Buchung'), 'preview selection cannot be copied at ' + width + 'px');
-      assert.ok(copyResult.status?.includes('nicht versendet') && copyResult.forms === 0, 'copy is not send-free at ' + width + 'px');
-      const copyFallback = await evaluate(cdp, sessionId, '(async()=>{'
-        + 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw Error("permission denied");}}});'
-        + 'document.querySelector("[data-wizard-copy]").click();'
-        + 'await new Promise(resolve=>setTimeout(resolve,0));'
-        + 'const area=document.querySelector("[data-wizard-copy-text]");'
-        + 'return {hidden:document.querySelector("[data-wizard-copy-fallback]")?.hidden,'
-        + 'value:area?.value,focus:document.activeElement===area,'
-        + 'selection:area?.selectionStart===0&&area?.selectionEnd===area?.value.length};})()');
-      assert.ok(!copyFallback.hidden && copyFallback.value?.includes('449') && copyFallback.focus
-        && copyFallback.selection, 'clipboard-denied fallback not usable at ' + width + 'px');
-      stageOneSafe(await evaluate(cdp, sessionId, domState), '/demo/konfigurator/', width);
-      checks.push(width + ' selection copy, denied-permission fallback, 0 network writes');
-
+      for (const path of ['/demo/','/preise/','/produkte/fotobox/','/produkte/fotospiegel/','/demo/konfigurator/?produkt=fotobox&paket=fotobox-classic','/anfrage/?produkt=magazinbox']) {
+        await navigate(cdp,sessionId,path);
+        const state=await evaluate(cdp,sessionId,'(()=>({price:/[0-9]+\\s*€/.test(document.body.innerText),packageFields:document.querySelectorAll("[name=packageId],[name=wizardPackage],[data-package-price-label]").length,packageLinks:[...document.querySelectorAll("a")].filter(a=>a.href.includes("paket=")).length,offer:document.querySelector("select[name=offerId]")?.value}))()');
+        assert.equal(state.price,false,path+' leaked archived price');
+        assert.equal(state.packageFields,0,path+' leaked package fields');
+        assert.equal(state.packageLinks,0,path+' leaked package links');
+        if(path.includes('produkt=magazinbox'))assert.equal(state.offer,'','coming-soon product must not preselect');
+        stageOneSafe(await evaluate(cdp,sessionId,domState),path,width);
+      }
+      checks.push(width+' no public prices or packages, legacy routes safe');
       for (const path of ['/impressum/', '/datenschutz/']) {
         await navigate(cdp, sessionId, path);
         assert.equal(await evaluate(cdp, sessionId,

@@ -188,7 +188,7 @@ const measureDemo = (cdp, sessionId) => evaluate(cdp, sessionId, `(()=>{
     })),
   }));
   const inquiryPreview=document.querySelector('.demo-inquiry [data-demo-inquiry-disabled]');
-  const inquiryPreviewAction=inquiryPreview?.querySelector('a[href*="demo/konfigurator/"]');
+  const inquiryPreviewAction=inquiryPreview?.querySelector('a[href*="anfrage/"]');
   const logo=document.querySelector('.demo-header .demo-brand > img');
   const header=document.querySelector('.demo-header');
   const nav=document.querySelector('.demo-header .demo-nav');
@@ -256,7 +256,7 @@ const assertDemo = (measurement, viewport) => {
   visualCheck(measurement.inquiryPreview?.rendered, 'VIS-INVARIANT-INQUIRY-PREVIEW-MISSING', viewport.name + ': selection preview must be visibly painted');
   visualEqual(measurement.inquiryPreview?.tag, 'DIV', 'VIS-INVARIANT-INQUIRY-FORMLESS', viewport.name + ': public draft must not render a disabled contact form');
   visualEqual(measurement.inquiryPreview?.formControls, 0, 'VIS-INVARIANT-INQUIRY-FORMLESS', viewport.name + ': public preview must not collect contact details');
-  visualCheck(measurement.inquiryPreview?.action?.rendered && measurement.inquiryPreview.action.href?.endsWith('/demo/konfigurator/'),
+  visualCheck(measurement.inquiryPreview?.action?.rendered && measurement.inquiryPreview.action.href?.endsWith('/anfrage/'),
     'VIS-INVARIANT-INQUIRY-PREVIEW-CTA', viewport.name + ': working wizard CTA is not visible');
   visualEqual(measurement.inquiryRows.length, 0, 'VIS-INVARIANT-INQUIRY-FORMLESS', viewport.name + ': disabled form grid unexpectedly returned');
   for (const [rowIndex,row] of measurement.inquiryRows.entries()) {
@@ -284,12 +284,7 @@ const assertDemo = (measurement, viewport) => {
   const expectedProcessColumns = viewport.width > 860 ? 4 : viewport.width > 600 ? 2 : 1;
   const processColumnCount = measurement.process.columns.trim().split(/\s+/).filter(Boolean).length;
   visualEqual(processColumnCount, expectedProcessColumns, 'VIS-DESIGN-PROCESS-LAYOUT', `${viewport.name}: process grid must use ${expectedProcessColumns} balanced column(s); got ${measurement.process.columns}`);
-  visualCheck(measurement.customerPreview, 'VIS-INVARIANT-CUSTOMER-PREVIEW-MISSING', `${viewport.name}: customer-area preview label is missing`);
-  visualEqual(measurement.customerPreview.tag, 'SPAN', 'VIS-INVARIANT-CUSTOMER-AFFORDANCE', `${viewport.name}: customer-area preview must remain informational, not interactive`);
-  visualEqual(measurement.customerPreview.text, 'Vorschau Kundenbereich', 'VIS-INVARIANT-CUSTOMER-AFFORDANCE', `${viewport.name}: customer-area preview must not promise a dead action`);
-  for (const edge of ['borderRight', 'borderBottom', 'borderLeft']) {
-    visualEqual(measurement.customerPreview[edge], '0px', 'VIS-INVARIANT-CUSTOMER-AFFORDANCE', `${viewport.name}: customer-area preview still looks like a button at ${edge}`);
-  }
+  visualEqual(measurement.customerPreview, null, 'VIS-INVARIANT-DEFERRED-GALLERY', viewport.name + ': deferred gallery must not be presented as a service');
   visualEqual(measurement.viewport.width, viewport.width, 'VIS-EVIDENCE-VIEWPORT', `${viewport.name}: viewport width drifted`);
   visualCheck(Math.abs(measurement.header.left) <= 1 && Math.abs(measurement.header.right - measurement.clientWidth) <= 1,
     'VIS-INVARIANT-HEADER-FULL-BLEED', viewport.name + ': header edges ' + measurement.header.left + '..' + measurement.header.right + ' / ' + measurement.clientWidth);
@@ -384,9 +379,9 @@ const main = async () => {
               clientWidth:document.documentElement.clientWidth, menuCollapsed:nav.hidden};
           });
         })()`);
-        visualEqual(anchorStates.length, 4, 'VIS-INVARIANT-NAV-ANCHORS', viewport.name + ': expected four section anchors plus direct wizard CTA');
+        visualEqual(anchorStates.length, 3, 'VIS-INVARIANT-NAV-ANCHORS', viewport.name + ': expected three section anchors plus direct inquiry CTA');
         const navWizard = await evaluate(cdp, demo.sessionId, 'document.querySelector("#memora-navigation .nav-cta")?.getAttribute("href")');
-        visualEqual(navWizard, '/demo/konfigurator/', 'VIS-INVARIANT-NAV-CTA', viewport.name + ': navigation CTA must open send-free wizard');
+        visualEqual(navWizard, '/anfrage/', 'VIS-INVARIANT-NAV-CTA', viewport.name + ': navigation CTA must open send-free wizard');
         for (const anchor of anchorStates) {
           visualEqual(anchor.hash, anchor.href, 'VIS-INVARIANT-NAV-ANCHORS', viewport.name + ': anchor did not navigate');
           visualCheck(Math.abs(anchor.top) <= 1 && Math.abs(anchor.left) <= 1 && Math.abs(anchor.right - anchor.clientWidth) <= 1,
@@ -425,14 +420,14 @@ const main = async () => {
         let selected = null;
         for (let attempt = 0; attempt < 100; attempt += 1) {
           try {
-            selected = await evaluate(cdp, demo.sessionId, '({path:location.pathname, offer:document.querySelector("input[name=wizardOffer]:checked")?.value, forms:document.querySelectorAll("form").length, robots:document.querySelector("meta[name=robots]")?.content})');
+            selected = await evaluate(cdp, demo.sessionId, '({path:location.pathname, offer:document.querySelector("select[name=offerId]")?.value, forms:document.querySelectorAll("form").length, robots:document.querySelector("meta[name=robots]")?.content})');
           } catch {
             // Browser may briefly lose its execution context during navigation.
           }
-          if (selected?.path === '/demo/konfigurator/' && selected.offer === chosenOffer) break;
+          if (selected?.path === '/anfrage/' && selected.offer === chosenOffer) break;
           await delay(50);
         }
-        visualCheck(selected?.path === '/demo/konfigurator/' && selected.offer === chosenOffer,
+        visualCheck(selected?.path === '/anfrage/' && selected.offer === chosenOffer,
           'VIS-INVARIANT-HOMEPAGE-CTA', viewport.name + ': product card click did not preselect ' + chosenOffer);
         visualCheck(selected.forms === 0 && selected.robots === 'noindex,nofollow',
           'VIS-INVARIANT-HOMEPAGE-CTA-SENDFREE', viewport.name + ': homepage CTA left the send-free preview');
@@ -479,52 +474,29 @@ const main = async () => {
         await cdp.send('Target.closeTarget', { targetId: framePage.targetId });
       }
 
-      // T069: independent preview route must actually handle package deep links
-      // and a back/forward customer journey without a real submission.
-      const wizardPage = await openPage(cdp, origin + '/demo/konfigurator/?produkt=fotobox&paket=fotobox-classic', viewport);
-      try {
-        const initial = await evaluate(cdp, wizardPage.sessionId, '(() => ({offer:document.querySelector("input[name=wizardOffer]:checked")?.value,packageId:document.querySelector("input[name=wizardPackage]:checked")?.value,price:document.querySelector("[data-wizard-price]")?.textContent,step:document.querySelector("[data-configurator-preview]")?.dataset.activeStep,width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,forms:document.querySelectorAll("form").length}))()');
-        visualEqual(initial.offer, 'fotobox', 'VIS-INVARIANT-WIZARD-DEEP-LINK', viewport.name + ': product preselection lost');
-        visualEqual(initial.packageId, 'fotobox-classic', 'VIS-INVARIANT-WIZARD-DEEP-LINK', viewport.name + ': package preselection lost');
-        visualCheck(initial.price.includes('349'), 'VIS-INVARIANT-WIZARD-PRICE', viewport.name + ': confirmed package price not visible');
-        visualEqual(initial.forms, 0, 'VIS-INVARIANT-WIZARD-NO-SUBMIT', viewport.name + ': preview must not contain a real form');
-        visualCheck(initial.width <= initial.client + 1, 'VIS-INVARIANT-WIZARD-OVERFLOW', viewport.name + ': preview overflows horizontally');
-        if (viewport.name === 'desktop') {
-          const flow = await evaluate(cdp, wizardPage.sessionId, '(() => { const root=document.querySelector("[data-configurator-preview]");const next=document.querySelector("[data-wizard-next]");const back=document.querySelector("[data-wizard-back]");next.click();const event=document.querySelector("[name=wizardEvent]");event.value="Hochzeit";const date=document.querySelector("[name=wizardDate]");const d=new Date();d.setFullYear(d.getFullYear()+1);date.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");const city=document.querySelector("[name=wizardLocation]");city.value="Lübeck";next.click();const eventStep=root.dataset.activeStep;next.click();const reviewStep=root.dataset.activeStep;const summary=document.querySelector("[data-review-price]")?.textContent;back.click();const editStep=root.dataset.activeStep;const upgrade=document.querySelector("input[value=fotobox-party]");upgrade.checked=true;upgrade.dispatchEvent(new Event("change",{bubbles:true}));next.click();return {eventStep,reviewStep,editStep,finalStep:root.dataset.activeStep,summary,upgraded:document.querySelector("[data-review-price]")?.textContent,errors:document.querySelector("[data-wizard-error]")?.hidden};})()');
-          visualEqual(flow.eventStep, '2', 'VIS-INVARIANT-WIZARD-STEPS', 'desktop: event step did not advance');
-          visualEqual(flow.reviewStep, '3', 'VIS-INVARIANT-WIZARD-STEPS', 'desktop: review did not advance');
-          visualEqual(flow.editStep, '2', 'VIS-INVARIANT-WIZARD-BACK', 'desktop: back navigation lost');
-          visualEqual(flow.finalStep, '3', 'VIS-INVARIANT-WIZARD-STEPS', 'desktop: edited package did not return to review');
-          visualCheck(flow.summary.includes('349') && flow.upgraded.includes('449'), 'VIS-INVARIANT-WIZARD-PRICE', 'desktop: price did not update after back/edit');
-          visualCheck(flow.errors, 'VIS-INVARIANT-WIZARD-FORM', 'desktop: valid event details were rejected');
-          const copied = await evaluate(cdp, wizardPage.sessionId, '(async()=>{'
-            + 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async text=>{window.__memoraCopiedText=text;}}});'
-            + 'document.querySelector("[data-wizard-copy]").click();'
-            + 'await new Promise(resolve=>setTimeout(resolve,0));'
-            + 'return {value:window.__memoraCopiedText,status:document.querySelector("[data-wizard-copy-status]")?.textContent,'
-            + 'hidden:document.querySelector("[data-wizard-copy-fallback]")?.hidden,forms:document.querySelectorAll("form").length};})()');
-          visualCheck(copied.value?.includes('Fotobox') && copied.value.includes('Hochzeit') && copied.value.includes('Lübeck')
-            && copied.value.includes('449') && copied.value.includes('Keine Buchung'),
-            'VIS-INVARIANT-WIZARD-COPY-CONTENT', 'desktop: local clipboard must contain edited choice and no booking promise');
-          visualCheck(copied.status?.includes('nicht versendet') && copied.hidden && copied.forms === 0,
-            'VIS-INVARIANT-WIZARD-COPY-SENDFREE', 'desktop: successful copy must not transmit anything');
-          const fallback = await evaluate(cdp, wizardPage.sessionId, '(async()=>{'
-            + 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:async()=>{throw new Error("permission denied");}}});'
-            + 'document.querySelector("[data-wizard-copy]").click();'
-            + 'await new Promise(resolve=>setTimeout(resolve,0));'
-            + 'const area=document.querySelector("[data-wizard-copy-text]");'
-            + 'return {hidden:document.querySelector("[data-wizard-copy-fallback]")?.hidden,'
-            + 'text:area?.value,focused:document.activeElement===area,'
-            + 'selected:area?.selectionStart===0&&area?.selectionEnd===area?.value.length,'
-            + 'status:document.querySelector("[data-wizard-copy-status]")?.textContent};})()');
-          visualCheck(!fallback.hidden && fallback.text?.includes('449') && fallback.focused && fallback.selected
-            && fallback.status?.includes('manuell kopiert werden'),
-            'VIS-INVARIANT-WIZARD-COPY-FALLBACK', 'desktop: denied Clipboard API must expose focused selected readonly fallback');
+      // T069: current V1 requests must not expose historical prices or collect
+      // any personal details until production approval. Check old and new deep links.
+      for (const route of ['/anfrage/?produkt=fotobox','/demo/konfigurator/?produkt=fotospiegel&paket=fotospiegel-classic','/anfrage/?produkt=magazinbox']) {
+        const requestPage = await openPage(cdp, origin + route, viewport);
+        try {
+          const selected = route.includes('produkt=fotobox') ? 'fotobox' : route.includes('produkt=fotospiegel') ? 'fotospiegel' : '';
+          let state;
+          for (let attempt=0;attempt<100;attempt++) {
+            state = await evaluate(cdp, requestPage.sessionId, '(()=>({offer:document.querySelector("select[name=offerId]")?.value,options:[...document.querySelectorAll("select[name=offerId] option")].map(e=>e.value).filter(Boolean).join(","),forms:document.querySelectorAll("form").length,privateFields:document.querySelectorAll("[name=email],[name=phone],[name=message],[name=packageId],[name=wizardPackage],button[type=submit]").length,enabled:[...document.querySelectorAll("main input, main select, main textarea")].filter(e=>!e.matches(":disabled")).length,robots:document.querySelector("meta[name=robots]")?.content,width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,price:/[0-9]+\\s*€/.test(document.body.innerText)}))()');
+            if(state.offer===selected)break;
+            await delay(50);
+          }
+          visualEqual(state.offer, selected, 'VIS-INVARIANT-REQUEST-DEEP-LINK', viewport.name + ': product preselection mismatch');
+          visualEqual(state.options, 'fotobox,fotospiegel', 'VIS-INVARIANT-REQUEST-SCOPE', viewport.name + ': only active products may be requested');
+          visualCheck(state.forms===0 && state.privateFields===0 && state.enabled===0 && state.robots==='noindex,nofollow', 'VIS-INVARIANT-REQUEST-SENDFREE', viewport.name + ': draft unexpectedly collects data');
+          visualCheck(!state.price && state.width<=state.client+1, 'VIS-INVARIANT-REQUEST-PRICE-OVERFLOW', viewport.name + ': price leak or horizontal overflow');
+          if(route.startsWith('/anfrage/?produkt=fotobox')) {
+            const screenshotBytes=await captureFullPage(cdp,requestPage.sessionId,join(artifacts,viewport.name+'-request.png'));
+            summaries.push({view:viewport.name,route:'/anfrage/',screenshotBytes,settled:requestPage.settled});
+          }
+        } finally {
+          await cdp.send('Target.closeTarget',{targetId:requestPage.targetId});
         }
-        const screenshotBytes = await captureFullPage(cdp, wizardPage.sessionId, join(artifacts, viewport.name + '-wizard.png'));
-        summaries.push({ view: viewport.name, route: '/demo/konfigurator/', screenshotBytes, settled: wizardPage.settled });
-      } finally {
-        await cdp.send('Target.closeTarget', { targetId: wizardPage.targetId });
       }
     }
     await writeFile(join(artifacts, 'summary.json'), `${JSON.stringify({

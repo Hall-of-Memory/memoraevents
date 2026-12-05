@@ -9,14 +9,14 @@
   {
     "id": "persoenlich-planbar",
     "title": "Persönlich planbar",
-    "text": "Produkt, Paket und Rahmen werden über eine klare Anfrage gemeinsam abgestimmt.",
+    "text": "Produkt und Ausstattung werden über eine klare Anfrage gemeinsam abgestimmt.",
     "sortOrder": 20,
     "source": "internal-draft"
   },
   {
     "id": "bilder-danach",
-    "title": "Bilder danach",
-    "text": "Deine Eventbilder sollen später über einen geschützten Link erreichbar sein.",
+    "title": "Persönliche Erinnerungen",
+    "text": "Fotomomente für deinen besonderen Anlass und deine Gäste.",
     "sortOrder": 30,
     "source": "internal-draft"
   }

@@ -33,7 +33,7 @@ const {
     {showStepLegends && <span aria-hidden="true">01</span>}
     Angebot wählen
   </legend>
-  <div class="form-grid-two">
+  <div class:list={{ "form-grid-two": packages.length > 0 }}>
     <label>
       Event-Angebot
       <select name="offerId" data-offer-select required>
@@ -41,7 +41,7 @@ const {
         {offers.map((offer) => <option value={offer.id}>{offer.title}</option>)}
       </select>
     </label>
-    <label>
+    {packages.length > 0 && <label>
       Paket <span class="optional">optional</span>
       <select name="packageId" data-package-select disabled>
         <option value="">{packages.length === 0 ? emptyPackageLabel : 'Kein bestimmtes Paket'}</option>
@@ -49,7 +49,7 @@ const {
           <option value={item.id} data-offer-id={item.offerId}>{item.name}</option>
         ))}
       </select>
-    </label>
+    </label>}
   </div>
 </fieldset>
 

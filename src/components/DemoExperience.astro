@@ -6,14 +6,11 @@ import LandingInquiry from './landing/LandingInquiry.astro';
 import LandingShowcase from './landing/LandingShowcase.astro';
 import {
   demoBenefits,
-  demoGallery,
   demoFaqs,
   demoOffers,
-  demoPackages,
   demoSite,
   demoSteps,
 } from '../data/demo';
-import { resolveInquiryPublicConfig } from '../lib/inquiry-config';
 import { buildStructuredData, resolveSeoState } from '../lib/seo';
 import '../styles/demo.css';
 
@@ -35,11 +32,6 @@ const structuredData = buildStructuredData({
   description,
   offers: demoOffers,
 });
-const inquiryConfig = resolveInquiryPublicConfig({
-  apiUrl: isPreview ? undefined : import.meta.env.PUBLIC_INQUIRY_API_URL,
-  siteKey: isPreview ? undefined : import.meta.env.PUBLIC_TURNSTILE_SITE_KEY,
-  development: !isPreview && import.meta.env.DEV,
-});
 
 const whatsappNumber = String(import.meta.env.PUBLIC_WHATSAPP_NUMBER ?? '').replace(/\D/g, '');
 const genericWhatsAppText =
@@ -56,7 +48,7 @@ const productWhatsAppHref = (product: string) =>
 
 const assetBase = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
 const homeHref = isPreview ? `${assetBase}demo/` : assetBase;
-const wizardHref = assetBase + (isPreview || demoSite.launchStatus !== 'production' ? 'demo/konfigurator/' : 'anfrage/');
+const wizardHref = assetBase + 'anfrage/';
 const contactLogoSrc = `${assetBase}brand/memora-event-logo.svg`;
 const frameMaskByVariant: Record<FrameVariant, string> = {
   1: `${assetBase}fundus/hall-of-memory-frame-01.png`,
@@ -92,11 +84,11 @@ const isPortraitAssetFrame = frameVariant === 10;
   title={pageTitle}
   description={description}
   noIndex={isPreview || !seo.indexable}
-  apiConnectSource={isPreview ? "'self'" : inquiryConfig.apiConnectSource}
+  apiConnectSource="'self'"
   canonicalUrl={isPreview ? undefined : seo.canonicalUrl}
   structuredData={isPreview ? undefined : structuredData}
   bodyClass="demo-page"
-  formActionSource={isPreview ? "'none'" : "'self'"}
+  formActionSource="'none'"
 >
   {frameVariant && (
     <style is:inline>
@@ -221,8 +213,8 @@ const isPortraitAssetFrame = frameVariant === 10;
           persönlich, hochwertig und mit Raum für genau den Moment, der zu deinem Anlass passt.
         </p>
         <div class="hero-actions">
-          <a class="button button-primary" href={wizardHref}>Auswahl zusammenstellen <span aria-hidden="true">→</span></a>
-          <a class="button button-ghost" href="#pakete">Pakete & Preise</a>
+          <a class="button button-primary" href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
+          <a class="button button-ghost" href="#angebote">Produkte entdecken</a>
         </div>
         <div class="demo-hero-points" role="group" aria-label="MEMORA EVENT auf einen Blick">
           <span>Fotobox</span>
@@ -253,20 +245,13 @@ const isPortraitAssetFrame = frameVariant === 10;
 
     <LandingShowcase
       offers={demoOffers}
-      packages={demoPackages}
-      gallery={demoGallery}
       benefits={demoBenefits}
       steps={demoSteps}
       {assetBase}
       {wizardHref}
       {productWhatsAppHref}
     />
-    <LandingInquiry
-      {isPreview}
-      offers={demoOffers}
-      packages={demoPackages}
-      {inquiryConfig}
-    />
+    <LandingInquiry isPreview={isPreview || demoSite.launchStatus !== "production"} {wizardHref} />
     <LandingFaqContact
       faqs={demoFaqs}
       {isPreview}
@@ -287,12 +272,7 @@ const isPortraitAssetFrame = frameVariant === 10;
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a12 12 0 0 0-10.3 18.2L4 28l7-1.6A12 12 0 1 0 16 3Zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4 .9 1-3.9-.3-.4A9.8 9.8 0 1 1 16 24.8Zm5.4-7.4c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.7l.5-.6.3-.6c.1-.2 0-.5 0-.6l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.9 1.2 3.3 1.4 3.6a13 13 0 0 0 5 4.4c.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.5.3-.8.3-1.4.2-1.5 0-.2-.2-.3-.5-.5Z"/></svg>
       <span>WhatsApp</span>
     </a>
-  ) : (
-    <span class="demo-whatsapp-fab demo-whatsapp-fab-disabled" aria-label="WhatsApp-Kontakt wird nach Eintrag der Business-Nummer aktiviert" aria-disabled="true">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a12 12 0 0 0-10.3 18.2L4 28l7-1.6A12 12 0 1 0 16 3Zm0 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-4 .9 1-3.9-.3-.4A9.8 9.8 0 1 1 16 24.8Z"/></svg>
-      <span>WhatsApp</span>
-    </span>
-  )}
+  ) : null}
 
   <footer class="site-footer demo-footer shell">
     <a href={homeHref} class="demo-brand" aria-label="MEMORA EVENT Start">
@@ -300,9 +280,9 @@ const isPortraitAssetFrame = frameVariant === 10;
       <span class="demo-brand-copy"><small>Momente. Stilvoll inszeniert.</small></span>
     </a>
     <p>Fotobox · Fotospiegel<br />Event-Erlebnisse mit Raum für Erinnerungen.<br /><a href={`${assetBase}impressum/`}>Impressum</a> · <a href={`${assetBase}datenschutz/`}>Datenschutz</a></p>
-    <a href={wizardHref}>Auswahl zusammenstellen <span aria-hidden="true">→</span></a>
+    <a href={wizardHref}>Unverbindlich anfragen <span aria-hidden="true">→</span></a>
   </footer>
 
   {frameVariant && <script is:inline src={`${assetBase}frame-comparison.js`} defer></script>}
-  {!isPreview && inquiryConfig.configured && <script src="../scripts/inquiry-form.ts"></script>}
+
 </BaseLayout>
