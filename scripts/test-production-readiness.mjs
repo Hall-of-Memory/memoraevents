@@ -178,7 +178,6 @@ for (const expectedCode of [
   'approvals.publicMedia',
   'approvals.productContent',
   'inquiry.data_policy',
-  'routing.stage_one_redirect',
   'origin.public_site',
   'inquiry.api',
   'inquiry.turnstile',
@@ -200,6 +199,7 @@ const incompleteResult = evaluateProductionReadiness(incompleteProduction);
 assert.equal(incompleteResult.ready, false, 'partial production approval must fail closed');
 assert.ok(incompleteResult.blockers.some((item) => item.code === 'approvals.publicMedia'));
 
+assert.ok(!currentStageOne.blockers.some(item => item.code === 'routing.stage_one_redirect'), 'canonical root already prepared independently of launch approvals');
 const stageOneRedirect = readyFixture();
 stageOneRedirect.redirects = '/ /demo/ 302\n';
 assert.equal(evaluateProductionReadiness(stageOneRedirect).ready, false, 'Stage-1 redirect must block production');

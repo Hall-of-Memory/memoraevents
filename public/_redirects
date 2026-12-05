@@ -1,3 +1,2 @@
-# Produktionsdomain Entwicklungsrouting
-# Auf der Cloudflare-Produktion zeigt die Domainwurzel vorerst auf die gepflegte Kundenwebsite.
-/ /demo/ 302
+# Canonical public homepage is built at /; no active redirect rules.
+# Historical preview routes remain independently available and noindex.

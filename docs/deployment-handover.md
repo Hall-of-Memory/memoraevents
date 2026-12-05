@@ -40,15 +40,9 @@ T061 ist die operative Wahrheit für den Domain-Cutover. T045/T059/T060 bleiben 
 
 Solange Inhalte/Legal noch Entwurfsstand sind, bleibt `noindex` bewusst erhalten. Das ist für die Arbeitsdomain kein Fehler.
 
-`public/_redirects` enthält für Cloudflare Workers Static Assets genau die vorläufige Root-Regel:
+`public/_redirects` enthält keine aktive Root-Regel mehr. Der kanonische öffentliche Einstieg `https://memoraevents.de/` liefert die bestehende Homepage unmittelbar aus; QR-Code und Produkt-/Anfrage-Rücklinks nutzen die Domainwurzel. Der historische Designpfad `/demo/` bleibt erreichbar und immer noindex. Die separate GitHub-Pages-Vorschau behält ihren eigenen Artefaktvertrag.
 
-```text
-/ /demo/ 302
-```
-
-Damit zeigt `https://memoraevents.de/` auf die gepflegte Kundenwebsite unter `/demo/`, ohne den sicherheitsgehärteten internen Root-Scaffold oder seine Formularprüfungen zu ersetzen. Bis zur finalen Launch-Entscheidung bleibt es ein temporärer `302` statt eines permanenten `301`.
-
-Der Anfragebereich auf `/demo/` ist in Stage 1 nur eine sichtbare Ablaufvorschau: Feldgruppen und Submit sind disabled, es gibt keinen Mock-Submit und keinen clientseitigen Pfad, der eingegebene Kontaktdaten scheinbar entgegennimmt und verwirft. Ein echter Anfragepfad darf erst mit Stage 2 aktiviert werden.
+Die Root-Umstellung allein ändert weder Launchstatus noch Legal-/Medien-/Datenpolicy-Freigaben. Vor Stage 2 gibt es keine sendefähigen Kontaktfelder oder Mock-Submits. Die Homepage zeigt den Vorschauhinweis anhand derselben Anfragefreigabe wie das Formular.
 
 ## 3. Stufe 1 — Domain-Arbeitsstand
 
@@ -58,7 +52,7 @@ Vor Mutation:
 - authentifizierten INWX-Provider-Readback für Domainstatus, vollständige DNS-Zone/Inventur, Nameserver und DNSSEC durchführen; öffentliche DNS-Stichproben allein sind kein Vollständigkeitsnachweis;
 - `npm ci` und `npm run verify` grün;
 - Domain-Build mit `PUBLIC_SITE_URL=https://memoraevents.de` erzeugen;
-- `dist/_redirects` exakt auf die eine freigegebene Regel prüfen;
+- `dist/_redirects` auf das Fehlen aktiver Redirectregeln prüfen;
 - keine Secrets oder produktiven Backend-Platzhalter im Artefakt;
 - **vollständigen autoritativen INWX-DNS-Zonenstand** vor jeder Nameservermutation inventarisieren/exportieren: alle Ownernamen/Subdomains, Recordtypen, Werte, Prioritäten und TTLs; mindestens `A`, `AAAA`, `CNAME`, `MX`, `TXT` (einschließlich SPF/DKIM/DMARC/Verifikationen), `SRV` und `CAA`; aktuelle `NS`/`SOA` separat dokumentieren;
 - DNSSEC/DS-Status beim Registrar separat read-backen. Bei aktivem DNSSEC darf der Nameserverwechsel nicht erfolgen, solange ein alter/inkompatibler DS die neue Delegation validierungsfehlerhaft machen würde; die zum Umschaltzeitpunkt gültige INWX-/Cloudflare-Migrationsprozedur wird live gelesen und revisionsgebunden protokolliert;
@@ -137,7 +131,7 @@ Dann:
 5. **erst bei bestandenem Vollzonen- und DNSSEC-Gate** bei INWX auf diese externen Cloudflare-Nameserver umstellen;
 6. Cloudflare-`Active` abwarten und erst dann `memoraevents.de` als Custom Domain an das geprüfte Deployment binden;
 7. DNS-Propagation, vollständige öffentliche Record-Stichprobe (insbesondere Web + Mail/Verifikation) und TLS abwarten/read-backen;
-8. `https://memoraevents.de/` muss mit `302` nach `/demo/` führen;
+8. `https://memoraevents.de/` muss direkt HTTP 200 liefern, ohne Weiterleitung nach `/demo/`;
 9. `/demo/` und `/demo/rahmen/` müssen HTTP 200 liefern und die erwarteten Assets laden;
 10. `www` erhält eine explizite Redirect-/Canonical-Strategie;
 11. Desktop/Mobil-Browserreadback durchführen.
@@ -182,7 +176,7 @@ Reihenfolge Stufe 2:
 5. Secrets ausschließlich im Plattform-Secretstore und **configgebunden an den Inquiry-Worker** setzen. Für Turnstile exakt `wrangler secret put TURNSTILE_SECRET_KEY --config spikes/inquiry-worker/wrangler.production.jsonc` verwenden; ein configloser Secret-Befehl aus dem Repository-Root ist verboten, weil er sonst den statischen Site-Worker aus `wrangler.jsonc` treffen kann. Danach den Secret-Binding-Status des Inquiry-Workers read-backen, ohne den Secretwert offenzulegen.
 6. Erst danach exakt dieselbe Konfiguration revisionsgebunden deployen: `wrangler deploy --strict --config spikes/inquiry-worker/wrangler.production.jsonc`.
 7. Health, CORS, Access, D1 und Outbox read-backen.
-8. **Vor jedem Stage-2-Site-Build** einen eigenen revisionsgebundenen Routing-/UI-Commit integrieren: Die Stage-1-Regel `/ /demo/ 302` muss entfernt oder so ersetzt werden, dass `/` auf eine tatsächlich aktive Anfrage-Route zeigt. Solange `/` noch auf die bewusst deaktivierte Stage-1-`/demo/`-Form führt, ist Stage 2 fail-closed **nicht aktivierbar**. Ein bloßes Setzen von API-URL und Turnstile-Key reicht ausdrücklich nicht.
+8. **Vor jedem Stage-2-Site-Build** den direkten Root-Einstieg und die CTA-Navigation zu `/anfrage/` revisionsgebunden prüfen. Die frühere Stage-1-Regel `/ /demo/ 302` darf nicht wieder aktiv werden; die Anfrage bleibt bis zur vollständigen Freigabe gesperrt. Ein bloßes Setzen von API-URL und Turnstile-Key reicht ausdrücklich nicht.
 9. Vor dem Commit, der `launchStatus=production` setzt, die Release-Inputs für den vertrauenswürdigen `main`-Push binden: Repository-Variable `PRODUCTION_INQUIRY_API_URL`, Repository-Variable `PRODUCTION_TURNSTILE_SITE_KEY` und Actions-Secret `PRODUCTION_WORKER_CONFIG_JSON` mit dem revisionsgebunden geprüften Inhalt von `spikes/inquiry-worker/wrangler.production.jsonc`. Diese Werte werden nicht in Pull-Request-Jobs injiziert. Fehlen sie auf `main`, scheitert der Production-Build fail-closed und Pages deployt nicht.
 10. Erst nach diesem Routing-Readback `npm run check:production-readiness` ausführen und die Site mit API-URL und Turnstile-Site-Key bauen – ausschließlich über `npm run build`. Sobald `launchStatus=production` gesetzt ist, führt `npm run build` denselben Readiness-Check automatisch vor Astro aus und bricht bei jedem fehlenden Beleg fail-closed ab. Der ausgelieferte Primärpfad muss jetzt ein aktives `data-inquiry-form`, Turnstile und die verbindliche Datenschutz-Einwilligung enthalten; die Stage-1-Markierung `data-demo-inquiry-disabled` darf auf dem Primärpfad nicht mehr die Anfrage ersetzen. Der GitHub-Pages-Build bleibt davon bewusst getrennt: Er ist der Kanal `github-pages-preview`, nutzt seine Preview-Origin und ist kein Produktionsdeploy.
 11. Die Site ausschließlich über `npm run deploy` deployen und danach den vollständigen Browser-Smoke ausführen. Dieser Befehl erzwingt nochmals den strikten Production-Readiness-Check und einen frischen gegateten Build, bevor Wrangler deployen darf; ein direkter `wrangler deploy` aus dem Repository-Root ist kein freigegebener Produktionspfad.
@@ -205,12 +199,12 @@ PUBLIC_SITE_URL=https://memoraevents.de npm run build
 Stage 1:
 
 - Build erfolgreich;
-- `_redirects` enthält nur `/ /demo/ 302`;
-- `/demo/` bleibt `noindex`, solange die Freigabe nicht erfolgt ist;
+- `_redirects` enthält keine aktiven Regeln; `/` liefert die Homepage direkt;
+- `/` bleibt im Entwurfsstatus `noindex`; `/demo/` bleibt unabhängig vom Launch dauerhaft `noindex`;
 - statischer Arbeitsstand behauptet kein funktionsfähiges produktives Anfrageformular;
 - keine Secrets in `dist/` oder Buildlogs.
 
-Stage 2 hat absichtlich einen **anderen Routingvertrag**: Vor dem produktiven Site-Build muss die Stage-1-Root-Weiterleitung in einem eigenen geprüften Commit entfernt/ersetzt sein. Der Build ist zu verwerfen, wenn `dist/_redirects` weiterhin `/ /demo/ 302` enthält und `/demo/` weiterhin `data-demo-inquiry-disabled` als einzigen primären Anfrageweg ausliefert.
+Stage 2 aktiviert ausschließlich den bereits vorbereiteten direkten Root-/Anfragepfad nach vollständiger Freigabe. Der Build ist zu verwerfen, wenn `dist/_redirects` die alte Stage-1-Root-Weiterleitung enthält oder der primäre Anfragepfad nicht aktiv ist.
 
 ## 6. Produktions-Readback
 
@@ -218,7 +212,7 @@ Stufe 1:
 
 - DNS/Nameserver entsprechen dem dokumentierten Ziel;
 - HTTPS-Zertifikat gültig;
-- `/` → `302 /demo/`;
+- `/` → HTTP 200 direkt, keine Demo-Weiterleitung;
 - `/demo/` und `/demo/rahmen/` → HTTP 200;
 - Logo, Eventbild, Styles, Frame-Assets und Navigation laden;
 - Mobile/Desktop-Basis funktioniert;
@@ -226,7 +220,7 @@ Stufe 1:
 
 Stufe 2 zusätzlich:
 
-- `/` führt **nicht mehr** über die Stage-1-Regel auf eine deaktivierte `/demo/`-Anfrage;
+- `/` liefert die Homepage direkt und führt über die CTAs zur tatsächlich aktiven `/anfrage/`;
 - der primäre öffentliche Anfragepfad enthält ein aktives Formular mit API-Ziel, Turnstile und Datenschutz-Einwilligung und kann eine kontrollierte Testanfrage übermitteln;
 - `GET /health` des Anfrage-Workers liefert `ok: true` und `mode: production`;
 - `__spike`-Routen sind nicht erreichbar;
