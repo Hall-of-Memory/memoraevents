@@ -36,7 +36,15 @@ const readyFixture = () => ({
   inquiryApiUrl: 'https://inquiry.memoraevents.de/api/inquiries',
   turnstileSiteKey: '0x4AAAAA-production-site-key',
   productionWorkerConfigExists: true,
-  productionWorkerConfig: `{"main":"${PRODUCTION_INQUIRY_ENTRY}","vars":{"SPIKE_MODE":"production"}}`,
+  productionWorkerConfig: JSON.stringify({
+    main: PRODUCTION_INQUIRY_ENTRY,
+    vars: { SPIKE_MODE: 'production', NOTIFY_TO: 'owner@example.net', NOTIFY_FROM: 'anfragen@memoraevents.de' },
+    send_email: [
+      { name: 'NOTIFY_OWNER', allowed_destination_addresses: ['owner@example.net'], allowed_sender_addresses: ['anfragen@memoraevents.de'] },
+      { name: 'NOTIFY_CUSTOMER', allowed_sender_addresses: ['anfragen@memoraevents.de'] },
+    ],
+    triggers: { crons: ['*/5 * * * *'] },
+  }),
 });
 
 const draftBuildGate = enforceProductionReadiness({ launchStatus: 'draft' }, { ifProduction: true });
@@ -125,6 +133,22 @@ assert.match(releaseGateBlock, /run: npm run build/);
 
 const ready = evaluateProductionReadiness(readyFixture());
 assert.equal(ready.ready, true, JSON.stringify(ready.blockers));
+
+for (const mutate of [
+  config => { config.send_email.pop(); },
+  config => { config.send_email[0].allowed_destination_addresses = ['wrong@example.net']; },
+  config => { delete config.send_email[1].allowed_sender_addresses; },
+  config => { config.send_email[1].allowed_destination_addresses = ['owner@example.net']; },
+  config => { delete config.triggers; },
+  config => { config.vars.NOTIFY_FROM = 'wrong@example.net'; },
+]) {
+  const fixture = readyFixture();
+  const config = JSON.parse(fixture.productionWorkerConfig);
+  mutate(config);
+  fixture.productionWorkerConfig = JSON.stringify(config);
+  assert.ok(evaluateProductionReadiness(fixture).blockers.some(({ code }) => code === 'inquiry.worker_config'));
+}
+
 
 // Relative URL syntax must match the browser's actual origin resolution.
 for (const inquiryApiUrl of [

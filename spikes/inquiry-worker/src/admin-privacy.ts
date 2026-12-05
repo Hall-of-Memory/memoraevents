@@ -16,6 +16,7 @@ interface AdminInquirySummary {
   name: string;
   status: string;
   notification_status: string | null;
+  customer_notification_status: string | null;
 }
 
 interface AdminInquiryDetail extends AdminInquirySummary {
@@ -26,18 +27,20 @@ interface AdminInquiryDetail extends AdminInquirySummary {
 
 export const ADMIN_INQUIRY_SUMMARY_SQL = `
   SELECT i.id,i.created_at,i.offer_id,i.package_id,i.event_date,i.event_type,i.location,i.name,i.status,
-         n.status AS notification_status
+         n.status AS notification_status, c.status AS customer_notification_status
     FROM inquiries i
     LEFT JOIN inquiry_notifications n ON n.inquiry_id=i.id AND n.kind='owner-new-inquiry'
+    LEFT JOIN inquiry_notifications c ON c.inquiry_id=i.id AND c.kind='customer-received'
    ORDER BY i.created_at DESC
    LIMIT 50
 `;
 
 export const ADMIN_INQUIRY_DETAIL_SQL = `
   SELECT i.id,i.created_at,i.offer_id,i.package_id,i.event_date,i.event_type,i.location,i.name,
-         i.email,i.phone,i.message,i.status,n.status AS notification_status
+         i.email,i.phone,i.message,i.status,n.status AS notification_status, c.status AS customer_notification_status
     FROM inquiries i
     LEFT JOIN inquiry_notifications n ON n.inquiry_id=i.id AND n.kind='owner-new-inquiry'
+    LEFT JOIN inquiry_notifications c ON c.inquiry_id=i.id AND c.kind='customer-received'
    WHERE i.id=?
    LIMIT 1
 `;

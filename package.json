@@ -19,7 +19,7 @@
     "test:verification-runner": "node scripts/test-verification-runner.mjs",
     "test:release-safety": "node scripts/test-production-readiness.mjs && node --experimental-strip-types scripts/test-security-policy.mjs && node scripts/test-pages-deployment-contract.mjs",
     "test:admin-privacy": "node --experimental-strip-types scripts/test-admin-data-minimization.mjs && node --experimental-strip-types scripts/test-admin-page-security.mjs",
-    "test:inquiry-contract": "node --experimental-strip-types scripts/test-inquiry-contract.mjs",
+    "test:inquiry-contract": "node --experimental-strip-types scripts/test-inquiry-contract.mjs && node --experimental-strip-types scripts/test-notification-outbox.mjs",
     "test:inquiry-migrations": "node scripts/test-inquiry-migrations.mjs",
     "test:dns-cutover": "node scripts/test-dns-zone-cutover.mjs",
     "test:domain": "node --experimental-strip-types scripts/test-availability.mjs",

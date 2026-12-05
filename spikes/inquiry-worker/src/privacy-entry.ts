@@ -6,6 +6,7 @@ type CoreFetch = typeof coreWorker.fetch;
 type CoreContext = Parameters<CoreFetch>[2];
 
 export default {
+  scheduled: coreWorker.scheduled,
   async fetch(request: Request, env: CoreEnv, ctx: CoreContext): Promise<Response> {
     const adminPage = await handleAdminPage(request, env);
     if (adminPage) return adminPage;

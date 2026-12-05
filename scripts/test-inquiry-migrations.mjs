@@ -67,6 +67,9 @@ try {
     "INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,created_at,updated_at) VALUES ('orphan','missing','owner-new-inquiry','pending',1,1)",
     /FOREIGN KEY constraint failed/i,
   );
+  execute("INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,created_at,updated_at) VALUES ('customer','valid','customer-received','pending',2,2)");
+  assertConstraintFailure("INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,created_at,updated_at) VALUES ('duplicate','valid','customer-received','pending',2,2)", /UNIQUE constraint failed/i);
+  assertConstraintFailure("INSERT INTO inquiry_notifications (id,inquiry_id,kind,status,created_at,updated_at) VALUES ('bad-kind','valid','marketing','pending',2,2)", /CHECK constraint failed/i);
   assertConstraintFailure("DELETE FROM inquiries WHERE id='valid'", /FOREIGN KEY constraint failed/i);
   assertConstraintFailure("UPDATE inquiries SET id='renamed' WHERE id='valid'", /FOREIGN KEY constraint failed/i);
 
@@ -78,7 +81,7 @@ try {
   assert.deepEqual(execute('PRAGMA foreign_key_check'), []);
 
   const migrations = execute('SELECT name FROM d1_migrations ORDER BY id').map(({ name }) => name);
-  assert.deepEqual(migrations, ['0001_inquiries.sql', '0002_notifications.sql', '0003_inquiry_constraints.sql']);
+  assert.deepEqual(migrations, ['0001_inquiries.sql', '0002_notifications.sql', '0003_inquiry_constraints.sql', '0004_customer_confirmation.sql']);
   console.log('inquiry-migrations-ok status_check=true created_at_desc=true notification_fk=RESTRICT/NO_ACTION child_first_delete=true');
 } finally {
   rmSync(persistence, { recursive: true, force: true });

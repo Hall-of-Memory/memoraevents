@@ -12,14 +12,38 @@
     }
   ],
   "ratelimits": [
-    {"name":"PUBLIC_ROUTE_LIMITER","namespace_id":"REPLACE_WITH_ROUTE_NAMESPACE_ID","simple":{"limit":120,"period":60}},
-    {"name":"PUBLIC_ACTOR_LIMITER","namespace_id":"REPLACE_WITH_ACTOR_NAMESPACE_ID","simple":{"limit":5,"period":60}}
+    {
+      "name": "PUBLIC_ROUTE_LIMITER",
+      "namespace_id": "REPLACE_WITH_ROUTE_NAMESPACE_ID",
+      "simple": {
+        "limit": 120,
+        "period": 60
+      }
+    },
+    {
+      "name": "PUBLIC_ACTOR_LIMITER",
+      "namespace_id": "REPLACE_WITH_ACTOR_NAMESPACE_ID",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
   ],
   "send_email": [
     {
       "name": "NOTIFY_OWNER",
-      "allowed_destination_addresses": ["REPLACE_WITH_VERIFIED_OWNER_EMAIL"],
-      "allowed_sender_addresses": ["REPLACE_WITH_VERIFIED_SENDER_EMAIL"]
+      "allowed_destination_addresses": [
+        "REPLACE_WITH_VERIFIED_OWNER_EMAIL"
+      ],
+      "allowed_sender_addresses": [
+        "REPLACE_WITH_VERIFIED_SENDER_EMAIL"
+      ]
+    },
+    {
+      "name": "NOTIFY_CUSTOMER",
+      "allowed_sender_addresses": [
+        "REPLACE_WITH_VERIFIED_SENDER_EMAIL"
+      ]
     }
   ],
   "vars": {
@@ -29,5 +53,10 @@
     "NOTIFY_TO": "REPLACE_WITH_VERIFIED_OWNER_EMAIL",
     "NOTIFY_FROM": "REPLACE_WITH_VERIFIED_SENDER_EMAIL",
     "PUBLIC_SITE_ORIGIN": "https://REPLACE_WITH_PUBLIC_SITE_HOST"
+  },
+  "triggers": {
+    "crons": [
+      "*/5 * * * *"
+    ]
   }
 }

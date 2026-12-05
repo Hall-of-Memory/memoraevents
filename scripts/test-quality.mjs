@@ -13,6 +13,7 @@ import {
 import {
   actorRateLimitKey,
   ownerNotificationText,
+  customerConfirmationText,
 } from '../spikes/inquiry-worker/src/privacy.ts';
 
 const repo = resolve(import.meta.dirname, '..');
@@ -206,10 +207,10 @@ try {
   });
   assert.equal(productionStructured.url, productionSeo.canonicalUrl);
 
-  const actorKey = await actorRateLimitKey('fotobox', ' Person@Example.Invalid ');
+  const actorKey = await actorRateLimitKey(' Person@Example.Invalid ');
   assert.match(actorKey, /^inquiry:[a-f0-9]{64}$/);
   assert.doesNotMatch(actorKey, /person|example|fotobox/i);
-  assert.equal(actorKey, await actorRateLimitKey('fotobox', 'person@example.invalid'));
+  assert.equal(actorKey, await actorRateLimitKey('person@example.invalid'));
   const notification = ownerNotificationText({
     id: 'inquiry-1',
     offer_id: 'fotobox',
@@ -226,6 +227,11 @@ try {
   for (const privateValue of ['Person Name', 'person@example.invalid', '+49 123', 'private message']) {
     assert.doesNotMatch(notification, new RegExp(privateValue.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   }
+
+  const confirmation = customerConfirmationText();
+  assert.match(confirmation, /unverbindliche Anfrage erhalten/);
+  assert.match(confirmation, /keine Buchungs- oder Verfügbarkeitsbestätigung/);
+  assert.doesNotMatch(confirmation, /https?:|@|Person Name|private message/);
 
   const stylesheetRefs = elements(head, 'link')
     .filter((node) => attr(node, 'rel') === 'stylesheet')
