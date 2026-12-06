@@ -4,14 +4,15 @@ import EventIllustration from './illustrations/EventIllustration.astro';
 interface Props { kind: string; large?: boolean; }
 const { kind, large = false } = Astro.props;
 const photos = {
-  fotobox: { file: 'fotobox.webp', alt: 'Schwarze Fotobox mit Ringlicht und Standfuß in festlichem Ambiente' },
-  magazinbox: { file: 'magazinbox.webp', alt: 'Magazinbox in festlicher Hochzeitskulisse mit schwarzem Rahmen, Blumen und rotem Teppich' },
+  fotobox: { file: 'fotobox.webp', height: 1182, alt: 'Schwarze Fotobox mit Ringlicht und Standfuß in festlichem Ambiente' },
+  fotospiegel: { file: 'fotospiegel.webp', alt: 'Fotospiegel mit violett beleuchtetem Rahmen in festlicher Umgebung', height: 1261 },
+  magazinbox: { file: 'magazinbox.webp', height: 1182, alt: 'Magazinbox in festlicher Hochzeitskulisse mit schwarzem Rahmen, Blumen und rotem Teppich' },
 };
-const photo = kind === 'fotobox' || kind === 'magazinbox' ? photos[kind] : undefined;
+const photo = kind === 'fotobox' || kind === 'fotospiegel' || kind === 'magazinbox' ? photos[kind] : undefined;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 ---
 {photo ? (
-  <img class:list={['product-photo', { 'product-photo-large': large }]} data-product-photo={kind} src={base + 'products/' + photo.file} alt={photo.alt} width="945" height="1182" loading={large ? 'eager' : 'lazy'} decoding="async" fetchpriority={large ? 'high' : undefined} />
+  <img class:list={['product-photo', { 'product-photo-large': large }]} data-product-photo={kind} src={base + 'products/' + photo.file} alt={photo.alt} width="945" height={photo.height} loading={large ? 'eager' : 'lazy'} decoding="async" fetchpriority={large ? 'high' : undefined} />
 ) : <EventIllustration {kind} {large} />}
 <style>
   .product-photo{display:block;width:100%;height:auto;max-height:440px;object-fit:contain;align-self:center;background:#f3ead8}

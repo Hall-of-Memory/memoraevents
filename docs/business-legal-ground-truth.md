@@ -7,7 +7,7 @@ Status: Working Ground Truth für T057 (`blocked_external`)
 
 Dieses Dokument ist die kanonische fachliche Eingabe für die noch offenen **V1-Legal-/Privacy-/Inquiry-Gates**. Es ersetzt keine finale Rechtsprüfung und erfindet keine unbekannten Betreiber-, Vertrags- oder Retentiondaten.
 
-Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/production-approvals.json` bleiben autoritativ für öffentliche Medien und preisfreie V1-Produktinhalte; T009/T045 führen Domain-/Deploymentgrenzen. Die beiden Produktfotos sind separat freigegeben und öffentlich geprüft (PR #153); globale `publicMedia` und `productContent` in `production-approvals.json` bleiben unverändert false.
+Es ist **kein vollständiges V1-Launchregister**: T010 und `src/release/production-approvals.json` bleiben autoritativ für öffentliche Medien und preisfreie V1-Produktinhalte; T009/T045 führen Domain-/Deploymentgrenzen. Die drei konkret bereitgestellten Produktfotos sind separat zur Veröffentlichung freigegeben (Zuordnung und Exporte siehe T010); globale `publicMedia` und `productContent` in `production-approvals.json` bleiben unverändert false.
 
 ## Statusklassen
 
@@ -230,7 +230,7 @@ T057 bleibt `blocked_external` und kann geschlossen werden, sobald D1–D7 mit P
 | **F6 / T057→T049** | Betreiberpostfach, manuelle Exporte und tatsächlich vorhandene Backups: Lebenszyklus, Zugriff, Lösch-/Ausnahmeprozess und verantwortliche Rolle | **ausstehend**; nicht auf D1-Löschung allein verkürzen |
 | **F7 / T057→T008/T009** | Produktiver Dienstleister-/Binding-Readback für Cloudflare Static/Worker/D1/Turnstile/Access und tatsächlichen Maildienst, Datenkategorien, Vertrags-/Datenschutznachweise | **ausstehend**; Repo enthält nur lokale Test- und Platzhalterkonfiguration |
 | **F8 / T057→T008** | Finales Impressum und Datenschutzinformation, tatsächliche Consent-/Cookie-Entscheidung, gewählter interner/externer rechtlicher Prüf-/Freigabepfad (D6/D7) | **ausstehend**; keine fingierte Rechtsprüfung |
-| **F9 / T010** | Finale Freigabe der tatsächlich genutzten Produkt-/Hero-Bilder, Urheber-, Persönlichkeits- und Werbenutzungsrechte; keine zusätzlichen Personen- oder Galeriefotos als V1-Voraussetzung | **Teilfreigabe**; beide Produktfotos PR #153 freigegeben; verbleibende Medienfreigabe offen, zusätzliche Galerie/Eventbilder vertagt |
+| **F9 / T010** | Finale Freigabe der tatsächlich genutzten Produkt-/Hero-Bilder, Urheber-, Persönlichkeits- und Werbenutzungsrechte; keine zusätzlichen Personen- oder Galeriefotos als V1-Voraussetzung | **Teilfreigabe**; drei konkret bereitgestellte Produktfotos freigegeben (T010); verbleibende Medienfreigabe offen, zusätzliche Galerie/Eventbilder vertagt |
 | **F10 / T010/T011/T069** | Finale Texte für Fotobox/Fotospiegel und individuelle Angebote bestätigen; keine öffentlichen Preise/Pakete, Magazinbox nur Ausblick; Extras nach Absprache | **abschließende öffentliche Freigabe ausstehend**; historische Paketstufen sind kein V1-Ziel |
 | **F11 / T009** | Entscheidung über öffentliche Indexierung/Launch, Betreiber- und Domainhoheit, Deploymentzugänge, Kosten und Freigabe des tatsächlichen Inquiry-Sendewegs | **ausstehend**; `launchStatus=draft`, `noindex` und Sendesperre bleiben bestehen |
 | **F12 / T009/T049/T069** | Freigabe einer ausdrücklich berechtigten datensparsamen Testanfrage mit dokumentierten kontrollierten Betreiber- und Kunden-Zielpostfächern; Bestätigung durch berechtigte Postfachinhaber | **ausstehend**; D1/Outbox/HTTP-201 ist kein Postfacheingang |

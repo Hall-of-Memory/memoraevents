@@ -59,7 +59,6 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref, com
               <summary>Mehr erfahren <span aria-hidden="true">+</span></summary>
               <p>{offer.moreInfo}</p>
             </details>}
-            {offer.slug === "fotospiegel" && <p class="memora-photo-note">Illustration · Originalfoto folgt.</p>}
             <a class="memora-product-link" href={`${assetBase}produkte/${offer.slug}/`}>Produkt entdecken <span aria-hidden="true">→</span></a>
             <div class:list={["hom-product-actions", { "is-draft": compact && !inquiryActive }]}>
               <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={compact && !inquiryActive ? `${offer.title}: Anfragevorschau` : `${offer.title} auswählen`}>{compact && !inquiryActive ? "Anfragevorschau" : "Unverbindlich anfragen"}</a>
