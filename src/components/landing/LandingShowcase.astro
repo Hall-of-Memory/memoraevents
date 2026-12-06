@@ -1,5 +1,4 @@
 ---
-import EventIllustration from '../illustrations/EventIllustration.astro';
 import ProductPhoto from '../ProductPhoto.astro';
 
 interface Offer {
@@ -60,7 +59,7 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref, com
               <summary>Mehr erfahren <span aria-hidden="true">+</span></summary>
               <p>{offer.moreInfo}</p>
             </details>}
-            {compact && offer.slug === "fotospiegel" && <p class="memora-photo-note">Festliche Kulisse zum Fotospiegel.</p>}
+            {offer.slug === "fotospiegel" && <p class="memora-photo-note">Illustration · Originalfoto folgt.</p>}
             <a class="memora-product-link" href={`${assetBase}produkte/${offer.slug}/`}>Produkt entdecken <span aria-hidden="true">→</span></a>
             <div class:list={["hom-product-actions", { "is-draft": compact && !inquiryActive }]}>
               <a href={wizardHref + "?produkt=" + encodeURIComponent(offer.id)} aria-label={compact && !inquiryActive ? `${offer.title}: Anfragevorschau` : `${offer.title} auswählen`}>{compact && !inquiryActive ? "Anfragevorschau" : "Unverbindlich anfragen"}</a>
@@ -151,6 +150,6 @@ const { offers, benefits, steps, assetBase, wizardHref, productWhatsAppHref, com
       <h2 id="hom-gallery-title">{compact ? "Magazinbox" : <>Magazinbox.<br /><em>Dein Moment. Dein Cover.</em></>}</h2>
       <p>Ein besonderer Fotospot für zukünftige Events. Die Magazinbox ist derzeit noch nicht anfragbar.</p>
     </header>
-    <EventIllustration kind="magazinbox" />
+    <ProductPhoto kind="magazinbox" />
   </div>
 </section>

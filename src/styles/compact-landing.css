@@ -4,11 +4,10 @@
 .memora-compact .hom-section-heading{margin-bottom:26px}
 .memora-compact .hom-gallery .shell{display:grid;grid-template-columns:1fr minmax(0,340px);align-items:center;gap:24px}
 .memora-compact .hom-gallery .hom-section-heading{margin:0;text-align:left}
-.memora-compact .hom-gallery .memora-illustration{max-height:210px;margin:0}
-.memora-compact .hom-gallery .memora-illustration svg{max-height:210px}
+.memora-compact .hom-gallery .product-photo{max-height:300px;width:100%;margin:0}
 .memora-compact .hom-process-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .memora-compact .hom-process-grid li>span{width:36px;height:36px;margin-bottom:8px}
 .memora-compact .hom-product-actions.is-draft a{background:transparent;color:#765222;border:1px solid #c9ac7a}
 .memora-photo-note{font-size:.78rem;color:#6d6154;margin:8px 0}
 .memora-process-action{margin-top:24px;text-align:center;color:#6d6154}
-@media(max-width:600px){.memora-compact .demo-hero:not(.demo-hero-comparison){min-height:420px;padding:40px 20px 50px}.memora-compact .demo-hero:not(.demo-hero-comparison) h1{font-size:clamp(2.2rem,8vw,3rem)}.memora-compact .hom-products,.memora-compact .hom-packages,.memora-compact .hom-gallery,.memora-compact .hom-process,.memora-compact .demo-faq-contact{padding-block:36px}.memora-compact .hom-product-body{padding:18px}.memora-compact .product-photo{max-height:290px}.memora-compact .hom-process-grid,.memora-compact .hom-gallery .shell{grid-template-columns:1fr}.memora-compact .hom-process-grid li{padding-top:12px}.memora-compact .hom-process-grid li>span{float:left;margin-right:12px}.memora-compact .hom-process-grid h3{margin:0}.memora-compact .hom-gallery .memora-illustration{max-height:160px}.memora-compact .hom-gallery .memora-illustration svg{max-height:160px}.memora-compact .demo-contact-card{padding:20px}}
+@media(max-width:600px){.memora-compact .demo-hero:not(.demo-hero-comparison){min-height:420px;padding:40px 20px 50px}.memora-compact .demo-hero:not(.demo-hero-comparison) h1{font-size:clamp(2.2rem,8vw,3rem)}.memora-compact .hom-products,.memora-compact .hom-packages,.memora-compact .hom-gallery,.memora-compact .hom-process,.memora-compact .demo-faq-contact{padding-block:36px}.memora-compact .hom-product-body{padding:18px}.memora-compact .product-photo{max-height:290px}.memora-compact .hom-process-grid,.memora-compact .hom-gallery .shell{grid-template-columns:1fr}.memora-compact .hom-process-grid li{padding-top:12px}.memora-compact .hom-process-grid li>span{float:left;margin-right:12px}.memora-compact .hom-process-grid h3{margin:0}.memora-compact .hom-gallery .product-photo{max-height:260px}.memora-compact .demo-contact-card{padding:20px}}
