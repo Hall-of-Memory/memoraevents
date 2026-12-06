@@ -5,9 +5,9 @@ interface Props { kind: string; large?: boolean; }
 const { kind, large = false } = Astro.props;
 const photos = {
   fotobox: { file: 'fotobox.webp', alt: 'Schwarze Fotobox mit Ringlicht und Standfuß in festlichem Ambiente' },
-  fotospiegel: { file: 'fotospiegel.webp', alt: 'Festliche Hochzeitskulisse mit schwarzem Rahmen, Blumen und rotem Teppich' },
+  magazinbox: { file: 'magazinbox.webp', alt: 'Magazinbox in festlicher Hochzeitskulisse mit schwarzem Rahmen, Blumen und rotem Teppich' },
 };
-const photo = kind === 'fotobox' || kind === 'fotospiegel' ? photos[kind] : undefined;
+const photo = kind === 'fotobox' || kind === 'magazinbox' ? photos[kind] : undefined;
 const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : import.meta.env.BASE_URL + '/';
 ---
 {photo ? (

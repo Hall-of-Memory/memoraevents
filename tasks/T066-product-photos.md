@@ -21,3 +21,5 @@ Separater visueller Volltest bestanden: drei Viewports, sechs Screenshots, sechs
 - Die Kunden-Gerätefotos wurden ursprünglich mit PR #79 integriert (Merge `d20b2263ec3eb213d766276e90592df64f609494`). Die damalige Foto-Darstellung wurde anschließend auf ausdrücklichen Kundenwunsch durch animierte Originalzeichnungen ersetzt: T067 / PR #80.
 - Diese spätere Entscheidung macht die damalige Fotointegration nicht zu einer noch offenen technischen Restarbeit. T066 ist für den seinerzeit beauftragten, gelieferten Slice **done / später durch T067 superseded**.
 - Die private Aufnahme einer Familie in der Magazinbox und sonstige echte Event-/Werbefotos bleiben ohne Nutzungsfreigabe unveröffentlicht; aktuelle Medien- und Bildrechtsfreigaben liegen ausschließlich in T010 bzw. `production-approvals.json`. Alte Produktfoto-Platzhalter nicht eigenmächtig reaktivieren.
+
+06.12.2026: Aram korrigiert die frühere Zuordnung des zweiten Fotos zur Magazinbox. Aktueller Korrektur- und Freigabestand wird in T010 geführt. Das echte Fotospiegelfoto fehlt; frühere Zuordnungsangaben sind historisch, nicht gültig.

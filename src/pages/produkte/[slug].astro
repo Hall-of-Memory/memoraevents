@@ -31,7 +31,7 @@ const { active: inquiryActive } = resolveInquiryRelease({ productionMode: true, 
         <a class:list={["button", inquiryActive ? "button-primary" : "button-ghost"]} href={wizardFor()}>{inquiryActive ? "Unverbindlich anfragen" : "Anfragevorschau"} →</a>
         {!inquiryActive && <p>Der Anfrageversand ist noch nicht freigeschaltet.</p>}
       </div>
-      <figure><ProductPhoto kind={offer.slug} large />{offer.slug === "fotospiegel" && <figcaption class="memora-photo-note">Festliche Kulisse zum Fotospiegel.</figcaption>}</figure>
+      <figure><ProductPhoto kind={offer.slug} large />{offer.slug === "fotospiegel" && <figcaption class="memora-photo-note">Illustration · Originalfoto folgt.</figcaption>}</figure>
     </section>
     <section class="memora-product-details shell" aria-labelledby="product-details-title">
       <header><p class="eyebrow">Das Erlebnis</p><h2 id="product-details-title">Das bietet dir {offer.title === "Fotobox" ? "die Fotobox" : "der Fotospiegel"}</h2></header>

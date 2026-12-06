@@ -354,7 +354,8 @@ const main = async () => {
             sections:document.querySelectorAll('main > section').length,
             height:document.documentElement.scrollHeight,
             width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,
-            cards:cards.map(c=>({id:c.id,photo:c.querySelector('img')?.naturalWidth,preview:c.querySelector('.hom-product-actions a')?.innerText,href:c.querySelector('.hom-product-actions a')?.getAttribute('href')})),
+            cards:cards.map(c=>({id:c.id,photo:c.querySelector('img')?.naturalWidth,photoKind:c.querySelector('img')?.dataset.productPhoto,illustration:c.querySelector('[data-illustration]')?.dataset.illustration,illustrationWidth:c.querySelector('[data-illustration] svg')?.getBoundingClientRect().width,caption:c.querySelector('.memora-photo-note')?.innerText,preview:c.querySelector('.hom-product-actions a')?.innerText,href:c.querySelector('.hom-product-actions a')?.getAttribute('href')})),
+            magazine:document.querySelector('#galerie [data-product-photo=magazinbox]')?.naturalWidth,
             steps:document.querySelectorAll('.hom-process-grid li').length,
             form:document.querySelectorAll('form').length,sendLink:[...document.querySelectorAll('main a')].some(a=>a.innerText.includes('Unverbindlich anfragen')),
             robots:document.querySelector('meta[name=robots]')?.content};
@@ -365,8 +366,10 @@ const main = async () => {
         visualEqual(state.steps,3,'VIS-INVARIANT-ROOT-PROCESS',viewport.name+': three customer steps');
         visualCheck(state.form===0 && !state.sendLink && state.robots==='noindex,nofollow','VIS-INVARIANT-ROOT-SENDFREE',viewport.name+': draft must be truthful and send-free');
         visualEqual(state.cards.length,2,'VIS-INVARIANT-ROOT-CATALOG',viewport.name+': only two active products');
+        visualCheck(state.magazine>0,'VIS-INVARIANT-MAGAZINE-PHOTO',viewport.name+': original magazine photo must load in its coming-soon section');
         for(const card of state.cards) {
-          visualCheck(card.photo>0 && card.preview==='Anfragevorschau' && card.href==='/anfrage/?produkt='+card.id.replace('angebot-',''),'VIS-INVARIANT-ROOT-PRODUCT',viewport.name+': product image or preview link invalid');
+          const correctMedia=card.id==='angebot-fotobox' ? card.photo>0 && card.photoKind==='fotobox' : !card.photo && card.illustration==='fotospiegel' && card.illustrationWidth>0 && card.caption?.includes('Illustration');
+          visualCheck(correctMedia && card.preview==='Anfragevorschau' && card.href==='/anfrage/?produkt='+card.id.replace('angebot-',''),'VIS-INVARIANT-ROOT-PRODUCT',viewport.name+': product image or preview link invalid');
         }
         const screenshotBytes=await captureFullPage(cdp,rootPage.sessionId,join(artifacts,viewport.name+'-root.png'));
         summaries.push({view:viewport.name,route:'/',screenshotBytes,height:state.height,settled:rootPage.settled});
@@ -377,8 +380,9 @@ const main = async () => {
         const route='/produkte/'+offer+'/';
         const product=await openPage(cdp,origin+route,viewport);
         try {
-          const state=await evaluate(cdp,product.sessionId,`(()=>({width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,photo:document.querySelector('main img')?.naturalWidth,links:[...document.querySelectorAll('main a[href*="produkt="]')].map(a=>({href:a.getAttribute('href'),label:a.innerText})),forms:document.querySelectorAll('form').length}))()`);
-          visualCheck(state.width<=state.client+1 && state.photo>0,'VIS-INVARIANT-PRODUCT-GEOMETRY',viewport.name+': '+offer+' image or overflow');
+          const state=await evaluate(cdp,product.sessionId,`(()=>({width:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,photo:document.querySelector('main img')?.naturalWidth,photoKind:document.querySelector('main img')?.dataset.productPhoto,illustration:document.querySelector('main [data-illustration]')?.dataset.illustration,illustrationWidth:document.querySelector('main [data-illustration] svg')?.getBoundingClientRect().width,caption:document.querySelector('main figcaption')?.innerText,links:[...document.querySelectorAll('main a[href*="produkt="]')].map(a=>({href:a.getAttribute('href'),label:a.innerText})),forms:document.querySelectorAll('form').length}))()`);
+          const correctMedia=offer==='fotobox' ? state.photo>0 && state.photoKind==='fotobox' : !state.photo && state.illustration==='fotospiegel' && state.illustrationWidth>0 && state.caption?.includes('Illustration');
+          visualCheck(state.width<=state.client+1 && correctMedia,'VIS-INVARIANT-PRODUCT-GEOMETRY',viewport.name+': '+offer+' image or overflow');
           visualCheck(state.forms===0 && state.links.length===1 && state.links[0].href==='/anfrage/?produkt='+offer && state.links[0].label.includes('Anfragevorschau'),'VIS-INVARIANT-PRODUCT-CTA',viewport.name+': '+offer+' draft preselection');
           const screenshotBytes=await captureFullPage(cdp,product.sessionId,join(artifacts,viewport.name+'-'+offer+'.png'));
           summaries.push({view:viewport.name,route,screenshotBytes,settled:product.settled});
