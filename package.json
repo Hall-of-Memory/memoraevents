@@ -24,7 +24,7 @@
     "test:dns-cutover": "node scripts/test-dns-zone-cutover.mjs",
     "test:domain": "node --experimental-strip-types scripts/test-availability.mjs",
     "test:gallery-access": "node --experimental-strip-types scripts/test-gallery-access.mjs",
-    "test:form": "PUBLIC_INQUIRY_API_URL=https://inquiry.example.invalid/api/inquiries PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build --outDir .form-test-dist && node --experimental-strip-types scripts/test-inquiry-form.mjs",
+    "test:form": "PUBLIC_SITE_URL=https://site.example.invalid PUBLIC_INQUIRY_API_URL=https://inquiry.example.invalid/api/inquiries PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build --outDir .form-test-dist && node --experimental-strip-types scripts/test-inquiry-form.mjs",
     "test:quality": "PUBLIC_SITE_URL=https://site.example.invalid PUBLIC_INQUIRY_API_URL=https://inquiry.example.invalid/api/inquiries PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA astro build --outDir .quality-test-dist && node --experimental-strip-types scripts/test-quality.mjs",
     "test:demo": "PUBLIC_SITE_URL=https://site.example.invalid astro build --outDir .demo-test-dist && node --experimental-strip-types scripts/test-sales-demo.mjs",
     "test:visual-startup": "node scripts/test-visual-browser-startup.mjs",

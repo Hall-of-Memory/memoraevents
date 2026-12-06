@@ -17,7 +17,8 @@ export function resolveInquiryRelease(input: {
     siteKey: input.productionMode ? input.siteKey : undefined,
     development: input.productionMode && input.development,
   });
-  const active = input.productionMode && siteContent[0]?.launchStatus === 'production'
+  const releaseSeo = resolveSeoState(input.publicSiteUrl, siteContent[0]?.launchStatus === 'production' ? 'production' : 'draft', '/anfrage/');
+  const active = input.productionMode && releaseSeo.indexable
     && productionApprovals.legal.approved && !!productionApprovals.legal.evidenceRef
     && productionApprovals.productContent.approved && !!productionApprovals.productContent.evidenceRef
     && productionApprovals.publicMedia.approved && !!productionApprovals.publicMedia.evidenceRef
@@ -25,5 +26,5 @@ export function resolveInquiryRelease(input: {
     && Number.isInteger(inquiryDataPolicy.retentionDays) && (inquiryDataPolicy.retentionDays ?? 0) > 0
     && !!inquiryDataPolicy.deletionMode && !!inquiryDataPolicy.policyEvidenceRef
     && !!inquiryDataPolicy.enforcementEvidenceRef && config.configured;
-  return { config, active, seo: resolveSeoState(input.publicSiteUrl, active ? 'production' : 'draft', '/anfrage/') };
+  return { config, active, seo: active ? releaseSeo : resolveSeoState(input.publicSiteUrl, 'draft', '/anfrage/') };
 }

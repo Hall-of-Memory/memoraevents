@@ -1,6 +1,6 @@
 # Deployment- und Handover-Runbook
 
-Stand: 2026-10-01
+Stand: 2026-12-06 (Stage-1-Historie und Stage-2-Vertrag)
 
 Dieses Runbook trennt zwei Stufen:
 
@@ -147,7 +147,9 @@ Erst nach Entblockung von T008/T010/T011:
 | D1-Binding | `DB` | autoritative Anfragen und Benachrichtigungs-Outbox |
 | Rate-Limit-Binding | `PUBLIC_ROUTE_LIMITER` | grobes Limit des öffentlichen Endpunkts |
 | Rate-Limit-Binding | `PUBLIC_ACTOR_LIMITER` | gehashte normalisierte Empfänger-E-Mail, produktübergreifend |
-| Email-Binding | `NOTIFY_OWNER` | Betreiberbenachrichtigung, ausschließlich verifizierte Zieladresse |\n| Email-Binding | `NOTIFY_CUSTOMER` | reine Kunden-Eingangsbestätigung, nur verifizierte Absenderadresse |\n| Cron | `*/5 * * * *` | bis zu 20 noch nicht beanspruchte Outbox-Einträge übernehmen |
+| Email-Binding | `NOTIFY_OWNER` | Betreiberbenachrichtigung, ausschließlich verifizierte Zieladresse |
+| Email-Binding | `NOTIFY_CUSTOMER` | reine Kunden-Eingangsbestätigung, nur verifizierte Absenderadresse |
+| Cron | `*/5 * * * *` | bis zu 20 noch nicht beanspruchte Outbox-Einträge übernehmen |
 | Secret | `TURNSTILE_SECRET_KEY` | serverseitiger Turnstile-Secret-Key |
 | Variable | `SPIKE_MODE` | exakt `production` |
 | Variable | `ACCESS_TEAM_DOMAIN` | kundeneigene Access-Team-Domain |
@@ -158,7 +160,9 @@ Erst nach Entblockung von T008/T010/T011:
 
 `ACCESS_JWKS_JSON` und `SMOKE_LIMITER` bleiben ausschließlich lokale Testkonfiguration. Die Vorlage `spikes/inquiry-worker/wrangler.production.example.jsonc` darf mit Platzhaltern nie produktiv deployt werden. Die tatsächliche kundengebundene Laufzeitkonfiguration heißt exakt `spikes/inquiry-worker/wrangler.production.jsonc`, ist in `.gitignore` ausgeschlossen und darf weder Secrets noch `REPLACE_WITH_*`-/`example.invalid`-/`local-only`-Werte enthalten.
 
-Die private Produktionskonfiguration verwendet die strikte JSON-Teilmenge von JSONC (keine Kommentare oder nachgestellten Kommata). Der Sender muss im Kundenkonto verifiziert und für beide Bindings explizit erlaubt sein, das Betreiber-Binding ausschließlich auf `NOTIFY_TO` begrenzt bleiben. Der Kundenversand erfordert für beliebige Empfänger einen geeigneten Workers-Paid-Tarif oder einen separat autorisierten, getesteten Anbieterwechsel. Keine Tarifänderung ohne Freigabe.\n\nDie Produktionskonfiguration wird einmalig aus der Beispielvorlage erzeugt und vollständig mit den im Kundenkonto read-backbaren Ressourcenwerten befüllt. Vor jedem produktiven Worker-Dry-Run gilt fail-closed:
+Die private Produktionskonfiguration verwendet die strikte JSON-Teilmenge von JSONC (keine Kommentare oder nachgestellten Kommata). Der Sender muss im Kundenkonto verifiziert und für beide Bindings explizit erlaubt sein, das Betreiber-Binding ausschließlich auf `NOTIFY_TO` begrenzt bleiben. Der Kundenversand erfordert für beliebige Empfänger einen geeigneten Workers-Paid-Tarif oder einen separat autorisierten, getesteten Anbieterwechsel. Keine Tarifänderung ohne Freigabe.
+
+Die Produktionskonfiguration wird einmalig aus der Beispielvorlage erzeugt und vollständig mit den im Kundenkonto read-backbaren Ressourcenwerten befüllt. Vor jedem produktiven Worker-Dry-Run gilt fail-closed:
 
 ```sh
 rg -n 'REPLACE_WITH|example\.invalid|local-only' spikes/inquiry-worker/wrangler.production.jsonc
@@ -178,7 +182,7 @@ Reihenfolge Stufe 2:
 7. Health, CORS, Access, D1 und Outbox read-backen.
 8. **Vor jedem Stage-2-Site-Build** den direkten Root-Einstieg und die CTA-Navigation zu `/anfrage/` revisionsgebunden prüfen. Die frühere Stage-1-Regel `/ /demo/ 302` darf nicht wieder aktiv werden; die Anfrage bleibt bis zur vollständigen Freigabe gesperrt. Ein bloßes Setzen von API-URL und Turnstile-Key reicht ausdrücklich nicht.
 9. Vor dem Commit, der `launchStatus=production` setzt, die Release-Inputs für den vertrauenswürdigen `main`-Push binden: Repository-Variable `PRODUCTION_INQUIRY_API_URL`, Repository-Variable `PRODUCTION_TURNSTILE_SITE_KEY` und Actions-Secret `PRODUCTION_WORKER_CONFIG_JSON` mit dem revisionsgebunden geprüften Inhalt von `spikes/inquiry-worker/wrangler.production.jsonc`. Diese Werte werden nicht in Pull-Request-Jobs injiziert. Fehlen sie auf `main`, scheitert der Production-Build fail-closed und Pages deployt nicht.
-10. Erst nach diesem Routing-Readback `npm run check:production-readiness` ausführen und die Site mit API-URL und Turnstile-Site-Key bauen – ausschließlich über `npm run build`. Sobald `launchStatus=production` gesetzt ist, führt `npm run build` denselben Readiness-Check automatisch vor Astro aus und bricht bei jedem fehlenden Beleg fail-closed ab. Der ausgelieferte Primärpfad muss jetzt ein aktives `data-inquiry-form`, Turnstile und die verbindliche Datenschutz-Einwilligung enthalten; die Stage-1-Markierung `data-demo-inquiry-disabled` darf auf dem Primärpfad nicht mehr die Anfrage ersetzen. Der GitHub-Pages-Build bleibt davon bewusst getrennt: Er ist der Kanal `github-pages-preview`, nutzt seine Preview-Origin und ist kein Produktionsdeploy.
+10. Erst nach diesem Routing-Readback `npm run check:production-readiness` ausführen und die Site mit API-URL und Turnstile-Site-Key bauen – ausschließlich über `npm run build`. Sobald `launchStatus=production` gesetzt ist, führt `npm run build` denselben Readiness-Check automatisch vor Astro aus und bricht bei jedem fehlenden Beleg fail-closed ab. Der ausgelieferte Primärpfad muss jetzt ein freigegebenes `data-inquiry-form`, Turnstile und die verbindliche Datenschutz-Einwilligung enthalten; die Stage-1-Markierung `data-demo-inquiry-disabled` darf auf dem Primärpfad nicht mehr die Anfrage ersetzen. Der GitHub-Pages-Build bleibt davon bewusst getrennt: Er ist der Kanal `github-pages-preview`, nutzt seine Preview-Origin und ist kein Produktionsdeploy. Nur der kanonische Build-Origin `https://memoraevents.de/` darf nach Freigabe indexierbar und anfragefähig werden. Vor dem Production-Statuswechsel die tatsächlichen Workers-Builds-Trigger authentifiziert prüfen: `main` nutzt `npm run build` und die echten Release-Inputs (inkl. privater Worker-Konfiguration); Preview-Branches nutzen `npm run build:verification` ohne produktive Origin-/Inquiry-Werte und ausschließlich den Preview-Deploy-Befehl. Cloudflare unterstützt pro Trigger eigene Buildbefehle und Buildvariablen ([Builds API](https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/), Stand 06.12.2026). So bleibt die strikte Production-Build-Sperre unangetastet, statt sie für Preview-Builds aufzuweichen. Fehlender Account-Readback bleibt ein Launchblocker; die tatsächliche Trigger-Konfiguration ist nicht behauptet.
 11. Die Site ausschließlich über `npm run deploy` deployen und danach den vollständigen Browser-Smoke ausführen. Dieser Befehl erzwingt nochmals den strikten Production-Readiness-Check und einen frischen gegateten Build, bevor Wrangler deployen darf; ein direkter `wrangler deploy` aus dem Repository-Root ist kein freigegebener Produktionspfad.
 
 ## 5. Verifikation

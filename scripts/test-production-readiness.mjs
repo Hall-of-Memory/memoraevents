@@ -170,28 +170,32 @@ for (const inquiryApiUrl of ['/api/inquiries', '/api/inquiries?source=web', 'htt
   assert.equal(evaluateProductionReadiness({ ...readyFixture(), inquiryApiUrl }).ready, true);
 }
 
-const currentStageOne = evaluateProductionReadiness(loadRepositoryReadinessInput({ env: {} }));
-assert.equal(currentStageOne.ready, false, 'current Stage-1 repository must not be production-ready');
+// Negative release contracts must remain valid after the real approvals change.
+const blockedDraft = {
+  ...readyFixture(), launchStatus: 'draft',
+  approvals: { schemaVersion: 1, legal: { approved: false }, publicMedia: { approved: false }, productContent: { approved: false } },
+  inquiryDataPolicy: { status: 'blocked_external' },
+  legalSources: { impressum: '<p>Entwurfsstand</p>', datenschutz: '<p>Freigabe ausstehend</p>' },
+  publicSiteUrl: undefined, inquiryApiUrl: undefined, turnstileSiteKey: undefined,
+  productionWorkerConfigExists: false, productionWorkerConfig: '',
+};
+const syntheticDraft = evaluateProductionReadiness(blockedDraft);
+assert.equal(syntheticDraft.ready, false);
 for (const expectedCode of [
-  'site.launch_status',
-  'approvals.legal',
-  'approvals.publicMedia',
-  'approvals.productContent',
-  'inquiry.data_policy',
-  'origin.public_site',
-  'inquiry.api',
-  'inquiry.turnstile',
-  'inquiry.worker_config',
-]) {
-  assert.ok(
-    currentStageOne.blockers.some((item) => item.code === expectedCode),
-    `current Stage-1 state must expose blocker ${expectedCode}`,
-  );
+  'site.launch_status', 'approvals.legal', 'approvals.publicMedia', 'approvals.productContent',
+  'inquiry.data_policy', 'origin.public_site', 'inquiry.api', 'inquiry.turnstile', 'inquiry.worker_config',
+  'legal.draft:impressum', 'legal.draft:datenschutz',
+]) assert.ok(syntheticDraft.blockers.some(item => item.code === expectedCode), expectedCode);
+
+// The actual checkout may already contain approved legal/content/policy files.
+// Runtime inputs are deliberately absent here; the main-only build checks the real ones.
+const repositoryState = loadRepositoryReadinessInput({ env: {} });
+const currentStageOne = evaluateProductionReadiness(repositoryState);
+assert.ok(['draft', 'production'].includes(repositoryState.launchStatus));
+assert.equal(currentStageOne.ready, false, 'build without production environment must remain blocked');
+for (const code of ['origin.public_site', 'inquiry.api', 'inquiry.turnstile']) {
+  assert.ok(currentStageOne.blockers.some(item => item.code === code));
 }
-assert.ok(
-  currentStageOne.blockers.some((item) => item.code.startsWith('legal.draft:')),
-  'draft legal content must be a production blocker',
-);
 
 const incompleteProduction = readyFixture();
 incompleteProduction.approvals.publicMedia = { approved: false, evidenceRef: '' };

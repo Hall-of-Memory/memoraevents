@@ -358,13 +358,12 @@ try {
 
   const siteContent = JSON.parse(readFileSync(join(repo, 'src', 'content', 'site.json'), 'utf8'));
   assert.equal(siteContent.length, 1);
-  assert.equal(siteContent[0].launchStatus, 'draft');
-  assert.equal(siteContent.some((entry) => entry.launchStatus === 'production'), false);
+  assert.ok(['draft', 'production'].includes(siteContent[0].launchStatus));
 
   const sitemap = readFileSync(join(outDir, 'sitemap.xml'), 'utf8');
   assert.doesNotMatch(sitemap, /<loc>|\/demo\/?/);
-  const hypotheticalProductionSitemap = renderSitemapXml(resolveSeoState('https://site.example.invalid', 'production'));
-  assert.match(hypotheticalProductionSitemap, /<loc>https:\/\/site\.example\.invalid\/<\/loc>/);
+  const hypotheticalProductionSitemap = renderSitemapXml(resolveSeoState('https://memoraevents.de', 'production'));
+  assert.match(hypotheticalProductionSitemap, /<loc>https:\/\/memoraevents\.de\/<\/loc>/);
   assert.doesNotMatch(hypotheticalProductionSitemap, /\/demo\/?/);
 
   const demoPageSource = readFileSync(join(repo, 'src', 'pages', 'demo.astro'), 'utf8');
@@ -408,7 +407,7 @@ try {
   assert.ok(transferBytes <= 24 * 1024, 'demo initial HTML/CSS/JS transfer budget exceeded (24 KiB gzip)');
 
   console.log(
-    `sales-demo-customer-feedback-ok route=/demo/ noindex=true launchStatus=draft apiCalls=0 images=${images.length} html=${Buffer.byteLength(demoHtml)} css=${cssBytes} js=${jsBytes} gzip=${transferBytes}`,
+    `sales-demo-customer-feedback-ok route=/demo/ noindex=true previewOrigin=nonproduction apiCalls=0 images=${images.length} html=${Buffer.byteLength(demoHtml)} css=${cssBytes} js=${jsBytes} gzip=${transferBytes}`,
   );
 } finally {
   rmSync(outDir, { recursive: true, force: true });

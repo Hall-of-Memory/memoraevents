@@ -1,6 +1,6 @@
 # Datenschutz-Datenfluss und Datenminimierung
 
-Stand: 2026-08-11
+Stand: 2026-12-06
 
 ## Zweck und Grenze
 
@@ -8,13 +8,13 @@ Das Formular nimmt eine unverbindliche Veranstaltungsanfrage entgegen. Es erzeug
 
 ## Erhobene Daten
 
-Pflichtfelder sind Angebots-ID, Wunschdatum, Veranstaltungsart, Ort beziehungsweise Veranstaltungsstätte, Name, E-Mail-Adresse und die bestätigte Einwilligung. Paket-ID, Telefonnummer und Freitextnachricht sind optional. Leere optionale Felder werden bereits im Browser ausgelassen und serverseitig erneut normalisiert; D1 speichert sie dann als `NULL`.
+Pflichtfelder sind Angebots-ID, Wunschdatum, Veranstaltungsart, Ort beziehungsweise Veranstaltungsstätte, Name, E-Mail-Adresse und die bestätigte Einwilligung. Telefonnummer und Freitextnachricht sind optional. Historische Paketdaten bleiben intern; die öffentliche V1-Anfrage hat keine Paketwahl und keine Preiswerte. Leere optionale Felder werden bereits im Browser ausgelassen und serverseitig erneut normalisiert; D1 speichert sie dann als `NULL`.
 
 Der Turnstile-Token ist nur ein kurzlebiges Transportfeld für die serverseitige Prüfung. Er wird nicht in D1, Outbox oder Betreiberbenachrichtigung gespeichert. Eine IP-Adresse wird nicht als Anfragefeld gespeichert. Der zweite Rate-Limit-Schlüssel besteht aus einem SHA-256-Digest der normalisierten E-Mail-Adresse, produktübergreifend; die Klartextadresse wird nicht an das Rate-Limit-Binding übergeben.
 
 ## Datenfluss
 
-1. Der Browser sendet die Felder und den Turnstile-Token ausschließlich an den konfigurierten HTTPS-Worker. Ohne API-URL und öffentlichen Turnstile-Key bleibt das Formular deaktiviert.
+1. Der Browser sendet die Felder und den Turnstile-Token ausschließlich an den konfigurierten HTTPS-Worker. Ohne kanonischen Produktions-Origin, Launch-/Inhalts-/Datenpolicy-Freigaben, API-URL und öffentlichen Turnstile-Key bleibt das Formular deaktiviert.
 2. Der Worker prüft Origin, Requestgröße, Schema, Angebot/Paket, beide Rate Limits und Turnstile, bevor er Fachdaten schreibt.
 3. D1 ist die fachliche Wahrheit. `inquiries` enthält die oben genannten Anfragefelder, Erstellzeit, technische ID und Bearbeitungsstatus.
 4. Im selben D1-Batch entstehen zwei Outbox-Einträge (Betreiber und Kundenbestätigung) in `inquiry_notifications`. Sie enthalten nur IDs, Benachrichtigungsart, Zustellstatus, Versuche, Zeitstempel sowie gegebenenfalls Message-ID und nicht personenbezogene Fehlercodes; Formulardaten werden dort nicht dupliziert.

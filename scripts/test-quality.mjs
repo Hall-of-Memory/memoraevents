@@ -106,7 +106,6 @@ try {
     assert.equal(attr(legalRobots, 'content'), 'noindex,nofollow');
     assert.equal(elements(legalDocument, 'h1').length, 1);
     assert.equal(textContent(elements(legalDocument, 'h1')[0]), heading);
-    assert.match(legalHtml, /Entwurfsstand/);
     assert.match(legalHtml, /Zur Startseite/);
   }
 
@@ -183,18 +182,25 @@ try {
   ]) {
     assert.throws(() => resolvePublicSiteUrl(invalid), /PUBLIC_SITE_URL/);
   }
-  const productionSeo = resolveSeoState('https://site.example.invalid', 'production', '/');
+  const productionSeo = resolveSeoState('https://memoraevents.de', 'production', '/');
+  for (const origin of [undefined, 'https://site.example.invalid', 'https://hall-of-memory.github.io', 'https://www.memoraevents.de']) {
+    const previewSeo = resolveSeoState(origin, 'production');
+    assert.equal(previewSeo.indexable, false, 'approved content on preview origin must not be indexed');
+    assert.equal(previewSeo.canonicalUrl, undefined);
+    assert.doesNotMatch(renderSitemapXml(previewSeo), /<loc>/);
+    assert.match(renderRobotsTxt(previewSeo), /Disallow: \//);
+  }
   assert.deepEqual(productionSeo, {
     indexable: true,
-    siteUrl: 'https://site.example.invalid/',
-    canonicalUrl: 'https://site.example.invalid/',
+    siteUrl: 'https://memoraevents.de/',
+    canonicalUrl: 'https://memoraevents.de/',
   });
-  assert.match(renderRobotsTxt(productionSeo), /Sitemap: https:\/\/site\.example\.invalid\/sitemap\.xml/);
-  assert.match(renderSitemapXml(productionSeo), /<loc>https:\/\/site\.example\.invalid\/<\/loc>/);
+  assert.match(renderRobotsTxt(productionSeo), /Sitemap: https:\/\/memoraevents\.de\/sitemap\.xml/);
+  assert.match(renderSitemapXml(productionSeo), /<loc>https:\/\/memoraevents\.de\/<\/loc>/);
   const publicSitemap = renderSitemapXml(productionSeo, ['/anfrage/', '/produkte/fotobox/', '/produkte/fotospiegel/']);
   assert.equal((publicSitemap.match(/<loc>/g) ?? []).length, 4, 'production sitemap must include homepage, inquiry and two products');
   for (const path of ['/', '/anfrage/', '/produkte/fotobox/', '/produkte/fotospiegel/']) {
-    assert.ok(publicSitemap.includes('<loc>https://site.example.invalid' + path + '</loc>'), 'missing canonical sitemap path: ' + path);
+    assert.ok(publicSitemap.includes('<loc>https://memoraevents.de' + path + '</loc>'), 'missing canonical sitemap path: ' + path);
   }
   assert.doesNotMatch(publicSitemap, /\/demo\//);
   assert.throws(() => renderSitemapXml(productionSeo, ['//not-ours.invalid/']), /Sitemap paths/);

@@ -1,3 +1,5 @@
+export const PRODUCTION_SITE_ORIGIN = 'https://memoraevents.de/';
+
 export type LaunchStatus = 'draft' | 'production';
 
 export interface SeoState {
@@ -50,7 +52,7 @@ export function resolveSeoState(
   pathname = '/',
 ): SeoState {
   const site = resolvePublicSiteUrl(publicSiteUrl);
-  const indexable = launchStatus === 'production' && site !== undefined;
+  const indexable = launchStatus === 'production' && site?.href === PRODUCTION_SITE_ORIGIN;
   return {
     indexable,
     siteUrl: site?.href,
