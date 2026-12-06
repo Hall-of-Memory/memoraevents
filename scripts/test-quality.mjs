@@ -133,8 +133,8 @@ try {
     assert.equal(attr(image, 'decoding'), 'async');
   }
 
-  // Only the two explicitly approved public product images are presented.
-  const expectedPhotos = ['fotobox', 'magazinbox'];
+  // Only the three explicitly approved public product images are presented.
+  const expectedPhotos = ['fotobox', 'fotospiegel', 'magazinbox'];
   const productPhotos = images.filter((node) => hasAttr(node, 'data-product-photo'));
   assert.deepEqual(productPhotos.map((node) => attr(node, 'data-product-photo')), expectedPhotos);
   for (const product of expectedPhotos) {
@@ -142,11 +142,11 @@ try {
     assert.equal(attr(image, 'src'), '/products/' + product + '.webp');
     assert.equal(attr(image, 'loading'), 'lazy');
     assert.equal(attr(image, 'width'), '945');
-    assert.equal(attr(image, 'height'), '1182');
+    assert.equal(attr(image, 'height'), product === 'fotospiegel' ? '1261' : '1182');
     assert.ok(attr(image, 'alt')?.length > 15);
     assert.ok(statSync(localAssetPath(attr(image, 'src'))).size < 100 * 1024);
-    const section = ancestor(image, product === 'fotobox' ? 'article' : 'section');
-    assert.equal(attr(section, 'id'), product === 'fotobox' ? 'angebot-fotobox' : 'galerie');
+    const section = ancestor(image, product === 'magazinbox' ? 'section' : 'article');
+    assert.equal(attr(section, 'id'), product === 'magazinbox' ? 'galerie' : 'angebot-' + product);
     if (product === 'magazinbox') continue;
     const detail = parse(readFileSync(join(outDir, 'produkte', product, 'index.html'), 'utf8'));
     const photo = elements(detail, 'img').find((node) => hasAttr(node, 'data-product-photo'));
@@ -154,14 +154,7 @@ try {
     assert.equal(attr(photo, 'data-product-photo'), product);
     assert.equal(attr(photo, 'loading'), 'eager');
   }
-  const mirrorCard = descendants(document, node => attr(node, 'id') === 'angebot-fotospiegel')[0];
-  const mirrorDetail = parse(readFileSync(join(outDir, 'produkte', 'fotospiegel', 'index.html'), 'utf8'));
-  for (const page of [mirrorCard, mirrorDetail]) {
-    assert.equal(descendants(page, node => hasAttr(node, 'data-product-photo')).length, 0, 'mirror must not display another product photo');
-    assert.equal(descendants(page, node => attr(node, 'data-illustration') === 'fotospiegel').length, 1);
-    assert.match(textContent(page), /Illustration · Originalfoto folgt/);
-  }
-  assert.deepEqual(readdirSync(join(outDir, 'products')).sort(), ['fotobox.webp', 'magazinbox.webp']);
+  assert.deepEqual(readdirSync(join(outDir, 'products')).sort(), ['fotobox.webp', 'fotospiegel.webp', 'magazinbox.webp']);
 
   const csp = meta.find((node) => attr(node, 'http-equiv') === 'Content-Security-Policy');
   assert.match(attr(csp, 'content'), /default-src 'self'/);

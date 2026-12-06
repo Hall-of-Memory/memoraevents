@@ -23,3 +23,5 @@ Separater visueller Volltest bestanden: drei Viewports, sechs Screenshots, sechs
 - Die private Aufnahme einer Familie in der Magazinbox und sonstige echte Event-/Werbefotos bleiben ohne Nutzungsfreigabe unveröffentlicht; aktuelle Medien- und Bildrechtsfreigaben liegen ausschließlich in T010 bzw. `production-approvals.json`. Alte Produktfoto-Platzhalter nicht eigenmächtig reaktivieren.
 
 06.12.2026: Aram korrigiert die frühere Zuordnung des zweiten Fotos zur Magazinbox. Aktueller Korrektur- und Freigabestand wird in T010 geführt. Das echte Fotospiegelfoto fehlt; frühere Zuordnungsangaben sind historisch, nicht gültig.
+
+06.12.2026 (aktualisiert): Echtes Originalfoto des Fotospiegels liegt vor und wird nach ausdrücklichem Auftrag eingebunden. Maßgeblicher aktueller Bildstand und Hashes in T010; Magazinbox bleibt späteres Angebot.

@@ -211,24 +211,24 @@ try {
   }
 
   const images = elements(demo, 'img');
-  assert.equal(images.length, 6, 'three logos, one event photo and the two approved product photographs');
+  assert.equal(images.length, 7, 'three logos, one event photo and three approved product photographs');
   const imageSources = images.map((image) => attr(image, 'src'));
   assert.equal(imageSources.filter((src) => src === '/brand/memora-event-logo.svg').length, 3);
   assert.equal(imageSources.filter((src) => src === '/brand/hall-of-memory-logo-dark.jpg').length, 0);
   assert.equal(imageSources.filter((src) => src === '/brand/hall-of-memory-logo-light.jpg').length, 0);
   assert.equal(imageSources.filter((src) => src === '/demo/memora-event-example-event.webp').length, 1);
-  for (const product of ['fotobox', 'magazinbox']) {
+  for (const product of ['fotobox', 'fotospiegel', 'magazinbox']) {
     assert.equal(imageSources.filter((src) => src === '/products/' + product + '.webp').length, 1);
   }
   const mirrorCard = descendants(demo, node => attr(node, 'id') === 'angebot-fotospiegel')[0];
   const magazineSection = descendants(demo, node => attr(node, 'id') === 'galerie')[0];
-  assert.equal(elements(mirrorCard, 'img').length, 0);
-  assert.equal(descendants(mirrorCard, node => attr(node, 'data-illustration') === 'fotospiegel').length, 1);
-  assert.match(textContent(mirrorCard), /Illustration · Originalfoto folgt/);
+  assert.equal(elements(mirrorCard, 'img').length, 1);
+  assert.equal(attr(elements(mirrorCard, 'img')[0], 'data-product-photo'), 'fotospiegel');
+  assert.equal(attr(elements(mirrorCard, 'img')[0], 'src'), '/products/fotospiegel.webp');
   assert.equal(attr(elements(magazineSection, 'img')[0], 'data-product-photo'), 'magazinbox');
   for (const image of images) {
     const src = attr(image, 'src');
-    assert.ok(['/brand/memora-event-logo.svg', '/demo/memora-event-example-event.webp', '/products/fotobox.webp', '/products/magazinbox.webp'].includes(src), `unexpected demo image source ${src}`);
+    assert.ok(['/brand/memora-event-logo.svg', '/demo/memora-event-example-event.webp', '/products/fotobox.webp', '/products/fotospiegel.webp', '/products/magazinbox.webp'].includes(src), `unexpected demo image source ${src}`);
     assert.ok(attr(image, 'alt'), 'every visible demo image needs alt text');
     assert.ok(statSync(localAssetPath(src)).size > 0, `missing local image asset ${src}`);
   }
