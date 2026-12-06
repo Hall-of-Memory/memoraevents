@@ -351,11 +351,11 @@ try {
   assert.equal(
     descendants(gatedWizard, (node) => hasAttr(node, 'data-configurator-inquiry')).length,
     0,
-    'a draft release must never expose an active wizard form even when public env vars are present',
+    'a nonproduction origin must never expose an active wizard form even when public env vars are present',
   );
   assert.ok(elements(gatedWizard, 'meta').some((node) => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'));
   for (const page of [document, gatedWizard]) {
-    assert.equal(elements(page, 'form').length, 0, 'draft must not collect contact data even when public env vars are present');
+    assert.equal(elements(page, 'form').length, 0, 'preview must not collect contact data even when public env vars are present');
     assert.equal(descendants(page, node => ['name', 'email', 'phone', 'message', 'packageId'].includes(attr(node, 'name'))).length, 0);
     const csp = elements(page, 'meta').find(node => attr(node, 'http-equiv') === 'Content-Security-Policy');
     assert.match(attr(csp, 'content'), /form-action 'none'/);
@@ -365,7 +365,7 @@ try {
 }
 
 // Synthetic build fixtures never modify product/legal/retention approvals in the real repo.
-// The normal Stage-1 build above already proved the same environment is blocked.
+// The normal verification build above uses an explicitly nonproduction origin.
 const fixtureRoot = mkdtempSync(join(tmpdir(), 'memora-inquiry-gate-test-'));
 try {
   for (const directory of ['src', 'shared']) {
@@ -393,6 +393,35 @@ try {
     policyEvidenceRef: 'synthetic-only', enforcementEvidenceRef: 'synthetic-only',
   });
   writeFileSync(dataPolicyFile, JSON.stringify(dataPolicy));
+  // A fully approved site must remain send-free and unindexed on preview origins;
+  // the same inputs must not activate a canonical build while launchStatus is draft.
+  for (const [status, origin, folder] of [
+    ['draft', 'https://memoraevents.de', 'draft-dist'],
+    ['production', 'https://hall-of-memory.github.io', 'preview-dist'],
+  ]) {
+    site[0].launchStatus = status;
+    writeFileSync(fixtureSite, JSON.stringify(site));
+    const result = spawnSync(join(repo, 'node_modules/.bin/astro'), [
+      'build', '--root', fixtureRoot, '--outDir', join(fixtureRoot, folder),
+    ], {
+      cwd: fixtureRoot, encoding: 'utf8', timeout: 90000,
+      env: { ...process.env, PUBLIC_SITE_URL: origin,
+        PUBLIC_INQUIRY_API_URL: 'https://inquiry.example.invalid/api/inquiries',
+        PUBLIC_TURNSTILE_SITE_KEY: 'synthetic-only-test-site-key' },
+    });
+    assert.equal(result.status, 0, folder + ': ' + result.stderr);
+    for (const path of ['index.html','anfrage/index.html','produkte/fotobox/index.html','produkte/fotospiegel/index.html']) {
+      const page = parse(readFileSync(join(fixtureRoot, folder, path), 'utf8'));
+      assert.equal(elements(page, 'form').length, 0, folder + ': ' + path + ' must not collect data');
+      const head = elements(page, 'head')[0];
+      assert.ok(elements(head, 'meta').some(node => attr(node, 'name') === 'robots' && attr(node, 'content') === 'noindex,nofollow'));
+      assert.ok(!elements(head, 'link').some(node => attr(node, 'rel') === 'canonical'));
+    }
+    assert.doesNotMatch(readFileSync(join(fixtureRoot, folder, 'sitemap.xml'), 'utf8'), /<loc>/);
+    assert.match(readFileSync(join(fixtureRoot, folder, 'robots.txt'), 'utf8'), /Disallow: \//);
+  }
+  site[0].launchStatus = 'production';
+  writeFileSync(fixtureSite, JSON.stringify(site));
   const built = spawnSync(join(repo, 'node_modules/.bin/astro'), [
     'build', '--root', fixtureRoot, '--outDir', join(fixtureRoot, 'dist'),
   ], {

@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 
-export const PRODUCTION_SITE_ORIGIN = 'https://memoraevents.de/';
+import { PRODUCTION_SITE_ORIGIN } from '../src/lib/seo.ts';
+export { PRODUCTION_SITE_ORIGIN };
 export const PRODUCTION_INQUIRY_ENTRY = 'src/privacy-entry.ts';
 
 const TURNSTILE_TEST_SITE_KEYS = new Set([

@@ -1,6 +1,6 @@
 ---
 id: T047
-status: done
+status: active
 priority: P0
 dependencies: [T046]
 ---
@@ -88,3 +88,9 @@ Damit ist T047 technisch terminal belegt. T048 darf nach Integration dieses Clos
 ## Stage-2-Grenze
 
 T047 ist technisch terminal `done`. Das ist notwendig, aber nicht hinreichend für den Launch. T008/T010/T011/T045 und die dort fehlende externe Wahrheit bleiben maßgeblich; T049 bleibt bis zur realen Retention-/Löschpolicy aus T008/T011 `blocked_external`.
+
+## Launch-Folgeslice — 06.12.2026
+- Befund auf `main@070f7fdcc1111d626a0ba70592efb06e25a36671`: Entwurfsannahmen in Verify würden nach der ordnungsgemäßen Launchfreigabe blockieren; SEO und Anfragefreigabe akzeptierten auch andere konfigurierte HTTPS-Origins.
+- Korrektur: ein gemeinsamer kanonischer Produktions-Origin für SEO/Inquiry und Readiness; nichtproduktive Origins bleiben auch mit freigegebenem Content und gesetzten Anfrageparametern sendefrei/noindex. Reale Freigaben bleiben unverändert. Negative Readiness-Verträge und Draft-/Preview-Builds mit isolierten synthetischen Freigaben; positive Production-Fixture bleibt erhalten.
+- Abnahme: Verify auf aktuellem Draft und auf isoliertem synthetisch freigegebenem Source-Zustand, regulärer PR und öffentliche Stage-1-Regression. Keine produktive Anfrage, keine reale Mail. Providerkonfiguration und alle externen Launchvoraussetzungen bleiben bei T069/T057/T049/T008/T009 offen.
+- Node 22.23.4, `npm ci` und kanonisches Verify auf dem echten Draft-Quellstand: 23/23 PASS (Task `010aae3bdf8849fcb75b469b`). Vollständiger Verify mit ausschließlich synthetischen Freigaben in separater temporärer Quellkopie: 23/23 PASS (Task `667af06f4f52484aa4320461`, anschließender Build zunächst korrekt durch verbleibenden synthetischen Legal-Draft-Marker blockiert). Nach ausschließlich in der temporären Fixture korrigiertem Marker: Production-Readiness und echter `npm run build` PASS, Anfrageformular und Sitemap-Eintrag vorhanden (Task `44ec85ff9305412aa083d70b`). Keine produktiven Daten/Freigaben verändert. Cloudflare unterstützt getrennte Build-Trigger; vor Launch echte Preview-/Production-Trigger und Inputs gemäß Runbook authentifiziert prüfen. Keine Gatelockerung für Preview.
